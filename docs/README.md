@@ -13,8 +13,9 @@
 | Function | `fn.hpp`          | Function pointer abstractions                                                   |
 | File     | `io.hpp`          | Binary file stream utilities                                                    |
 | Time     | `time.hpp`        | UNIX time and stopwatch utilities                                               |
-| Range    | `range.hpp`       | Integer range iteration                                                         |
-| Cycle    | `cycle.hpp`       | Infinite / bounded range cycling ([docs](./stx/cycle.md))                       |
+| Range    | `seq/range.hpp`     | Integer range iteration                                                          |
+| Cycle    | `seq/cycle.hpp`     | Infinite / bounded range cycling ([docs](./stx/cycle.md))                        |
+| Probe    | `seq/probe.hpp`     | Open-addressing linear-probing bucket order ([docs](./stx/probe.md))             |
 | Literals | `literals.hpp`    | Literal suffixes for all core types ([docs](./api/literals.md))                 |
 | String   | `ct/str.hpp`      | Compile-time string transforms ([docs](./stx/ct.md))                            |
 | Array    | `arr.hpp`         | Fixed-size typed arrays (`stx::arr`, `arr_of`) ([docs](./stx/arr.md))           |
@@ -63,6 +64,7 @@ Floating: `f32`, `f64`
 #include <lbyte/stx.hpp>
 
 using namespace lbyte::stx;
+using namespace lbyte::stx::seq;
 
 auto main() -> int
 {
@@ -89,6 +91,8 @@ auto main() -> int
 - [Time API](./stx/time.md) - UNIX time and stopwatch
 - [Range API](./stx/range.md) - Integer range iteration
 - [Cycle API](./stx/cycle.md) - Infinite / bounded range cycling
+- [Probe API](./stx/probe.md) - Open-addressing probing bucket order
+- [seq quick examples](./stx/seq.md) - Generic usage of range / irange / cycle / probe
 - [Literals API](./stx/literals.md) - Literal suffixes for core types
 - [String API](./stx/ct.md) - Compile-time string literals
 - [Array API](./stx/arr.md) - Fixed-size typed arrays

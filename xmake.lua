@@ -1,5 +1,5 @@
 set_project( "stx"   )
-set_version( "0.3.0" )
+set_version( "0.4.0" )
 set_license( "MIT"   )
 
 set_xmakever( "2.8.1" )
@@ -19,6 +19,7 @@ target("stx")
     add_includedirs( "include", { public = true })
     add_headerfiles( "include/(lbyte/stx/*.hpp)" )
     add_headerfiles( "include/(lbyte/stx/detail/*.hpp)" )
+    add_headerfiles( "include/(lbyte/stx/seq/*.hpp)" )
     add_headerfiles( "include/(lbyte/stx/ct/*.hpp)" )
     add_headerfiles( "include/(lbyte/stx.hpp)"   )
 

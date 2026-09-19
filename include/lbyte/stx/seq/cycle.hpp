@@ -1,11 +1,11 @@
 #pragma once
 
-#include "core.hpp"
+#include "../core.hpp"
 
 #include <iterator>
 #include <ranges>
 
-namespace lbyte::stx
+namespace lbyte::stx::seq
 {
     namespace details
     {
@@ -150,4 +150,4 @@ namespace lbyte::stx
 // contract as standard views).
 
 template<typename It, typename End>
-inline constexpr bool std::ranges::enable_view<::lbyte::stx::details::cycle_view<It, End>> = true;
+inline constexpr bool std::ranges::enable_view<::lbyte::stx::seq::details::cycle_view<It, End>> = true;

@@ -1,11 +1,11 @@
 #pragma once
 
-#include "core.hpp"
+#include "../core.hpp"
 
 #include <iterator>
 #include <ranges>
 
-namespace lbyte::stx
+namespace lbyte::stx::seq
 {
     namespace details
     {
@@ -220,8 +220,8 @@ namespace lbyte::stx
 }
 
 // DETAILS IMPLEMENTATIONS ---------------------------------------------------
-template<lbyte::stx::details::rangeable Type>
-struct lbyte::stx::details::range_iter
+template<lbyte::stx::seq::details::rangeable Type>
+struct lbyte::stx::seq::details::range_iter
 {
     using ValueT = base_type_t<Type>;
 
@@ -290,8 +290,8 @@ struct lbyte::stx::details::range_iter
 };
 
 // RANGE VIEW -----------------------------------------------------------------
-template<lbyte::stx::details::rangeable T>
-struct lbyte::stx::details::range_view
+template<lbyte::stx::seq::details::rangeable T>
+struct lbyte::stx::seq::details::range_view
 {
     using Type   = T;
     using ValueT = details::base_type_t<T>;
@@ -354,5 +354,5 @@ struct lbyte::stx::details::range_view
 // (`std::views::zip`, ...). It is intentionally NOT a `borrowed_range` - the
 // view owns its bounds/step state, so an rvalue must not outlive itself.
 
-template<lbyte::stx::details::rangeable T>
-inline constexpr bool std::ranges::enable_view<lbyte::stx::details::range_view<T>> = true;
+template<lbyte::stx::seq::details::rangeable T>
+inline constexpr bool std::ranges::enable_view<lbyte::stx::seq::details::range_view<T>> = true;

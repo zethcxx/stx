@@ -7,8 +7,7 @@
 #include "./stx/bit.hpp"     // IWYU pragma: export
 #include "./stx/endian.hpp"  // IWYU pragma: export
 #include "./stx/literals.hpp" // IWYU pragma: export
-#include "./stx/ct.hpp"      // IWYU pragma: export
-#include "./stx/time.hpp"    // IWYU pragma: export
-#include "./stx/range.hpp"   // IWYU pragma: export
-#include "./stx/cycle.hpp"   // IWYU pragma: export
+#include "./stx/ct.hpp"       // IWYU pragma: export
+#include "./stx/time.hpp"     // IWYU pragma: export
+#include "./stx/seq.hpp"      // IWYU pragma: export
 
