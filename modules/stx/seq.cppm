@@ -3,6 +3,9 @@ module;
 
 #include "lbyte/stx/seq/cycle.hpp"
 #include "lbyte/stx/seq/probe.hpp"
+#include "lbyte/stx/seq/collapse.hpp"
+#include "lbyte/stx/seq/scan.hpp"
+#include "lbyte/stx/seq/through.hpp"
 
 export module lbyte.stx.seq;
 
@@ -14,4 +17,7 @@ export namespace lbyte::stx::seq
 {
     using ::lbyte::stx::seq::cycle;
     using ::lbyte::stx::seq::probe;
+    using ::lbyte::stx::seq::collapse;
+    using ::lbyte::stx::seq::scan;
+    using ::lbyte::stx::seq::through;
 }

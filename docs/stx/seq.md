@@ -20,6 +20,9 @@
 | `seq/range.hpp` | `range`, `irange`| Integer iteration with bounds/step, forward or backward     | ≈ `views::iota`, but no `irange` |
 | `seq/cycle.hpp` | `cycle`          | Infinite / bounded repetition `(r, n)`                      | C++29 (proposal) |
 | `seq/probe.hpp` | `probe`          | Open-addressing linear-probing bucket order over a 2ⁱ ring  | —          |
+| `seq/collapse.hpp` | `collapse`    | Runs of equal adjacent elements -> first member             | —          |
+| `seq/scan.hpp`  | `scan`           | Left fold with every prefix observable (`scanl`)            | proposal   |
+| `seq/through.hpp` | `through`      | Take-while including the terminator                         | —          |
 
 ## Generic examples
 
@@ -82,4 +85,46 @@ for (auto idx : probe(hash_of(key), table_cap, table_cap))
 {
     // ... as above, and the loop ends a miss even on a full table
 }
+```
+
+### collapse — compress adjacent equals
+
+```cpp
+using namespace lbyte::stx::seq;
+
+// read a compressed stream, skipping repeated page-break markers
+for (auto page : collapse(pages))       // [A A B B A] -> [A B A]
+    render(page);
+
+// read-side unique over an lvalue vector (std::ranges::unique mutates)
+for (auto tag : collapse(tags))
+    hash(tag);
+```
+
+### scan — observable fold prefixes
+
+```cpp
+using namespace lbyte::stx::seq;
+
+// running offsets for a sequence of records
+for (auto off : scan(records, 0uz, std::plus<>{}))
+    map(off);
+
+// incremental 8-bit checksum over a byte stream
+for (auto c : scan(bytes, 0u8, [](u8 s, u8 b) { return u8(s ^ b); }))
+    stamp(c);
+```
+
+### through — consume the terminator
+
+```cpp
+using namespace lbyte::stx::seq;
+
+// NUL-terminated byte field, terminator included
+for (auto c : through(bytes, [](u8 b) { return b == 0; }))
+    utf8.push(c);
+
+// command line up to and including the first space
+for (auto c : through(line, [](char c) { return c == ' '; }))
+    token.push(c);
 ```

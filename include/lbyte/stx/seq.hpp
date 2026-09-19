@@ -6,8 +6,11 @@
 // both using-directives are active.
 //
 //   range, irange   -> lbyte.stx.seq.range (their own, extensive header)
-//   cycle, probe    -> here, plus anywhere the range partition needs it
+//   cycle, probe, collapse, scan, through -> here
 
-#include "./seq/range.hpp"   // IWYU pragma: export
-#include "./seq/cycle.hpp"   // IWYU pragma: export
-#include "./seq/probe.hpp"   // IWYU pragma: export
+#include "./seq/range.hpp"    // IWYU pragma: export
+#include "./seq/cycle.hpp"    // IWYU pragma: export
+#include "./seq/probe.hpp"    // IWYU pragma: export
+#include "./seq/collapse.hpp" // IWYU pragma: export
+#include "./seq/scan.hpp"     // IWYU pragma: export
+#include "./seq/through.hpp"  // IWYU pragma: export

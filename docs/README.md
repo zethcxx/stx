@@ -16,6 +16,9 @@
 | Range    | `seq/range.hpp`     | Integer range iteration                                                          |
 | Cycle    | `seq/cycle.hpp`     | Infinite / bounded range cycling ([docs](./stx/cycle.md))                        |
 | Probe    | `seq/probe.hpp`     | Open-addressing linear-probing bucket order ([docs](./stx/probe.md))             |
+| Collapse | `seq/collapse.hpp`  | Collapse runs of equal adjacent elements ([docs](./stx/collapse.md))             |
+| Scan     | `seq/scan.hpp`      | Left-fold with every prefix observable ([docs](./stx/scan.md))                   |
+| Through  | `seq/through.hpp`   | Take-while including the terminator ([docs](./stx/through.md))                   |
 | Literals | `literals.hpp`    | Literal suffixes for all core types ([docs](./api/literals.md))                 |
 | String   | `ct/str.hpp`      | Compile-time string transforms ([docs](./stx/ct.md))                            |
 | Array    | `arr.hpp`         | Fixed-size typed arrays (`stx::arr`, `arr_of`) ([docs](./stx/arr.md))           |
@@ -92,7 +95,10 @@ auto main() -> int
 - [Range API](./stx/range.md) - Integer range iteration
 - [Cycle API](./stx/cycle.md) - Infinite / bounded range cycling
 - [Probe API](./stx/probe.md) - Open-addressing probing bucket order
-- [seq quick examples](./stx/seq.md) - Generic usage of range / irange / cycle / probe
+- [Collapse API](./stx/collapse.md) - Collapse runs of equal adjacent elements
+- [Scan API](./stx/scan.md) - Left-fold with every prefix observable
+- [Through API](./stx/through.md) - Take-while including the terminator
+- [seq quick examples](./stx/seq.md) - Generic usage of range / irange / cycle / probe / collapse / scan / through
 - [Literals API](./stx/literals.md) - Literal suffixes for core types
 - [String API](./stx/ct.md) - Compile-time string literals
 - [Array API](./stx/arr.md) - Fixed-size typed arrays
