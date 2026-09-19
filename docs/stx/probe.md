@@ -73,3 +73,4 @@ return nullptr;                  // full table, no match
   `newtype` indices widen/converting cast beforehand.
 - Models `std::ranges::input_range` / `view`; composes with `std::views`
   adaptors like the other `seq` views.
+

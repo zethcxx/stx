@@ -1,8 +1,10 @@
 module;
 
 #define STX_MODULE_BUILD
+
 #include "lbyte/stx/endian.hpp"
 #include <functional>
+
 #if __has_include(<format>)
     #include <format>
 #endif
@@ -11,16 +13,15 @@ export module lbyte.stx.endian;
 
 export namespace lbyte::stx::endian
 {
-    using ::lbyte::stx::endian::order;
-    using ::lbyte::stx::endian::compatible;
-    using ::lbyte::stx::endian::endian_value;
-    using ::lbyte::stx::endian::le;
-    using ::lbyte::stx::endian::be;
+    using ::lbyte::stx::endian::order            ;
+    using ::lbyte::stx::endian::compatible       ;
+    using ::lbyte::stx::endian::endian_value     ;
+    using ::lbyte::stx::endian::le               ;
+    using ::lbyte::stx::endian::be               ;
     using ::lbyte::stx::endian::is_endian_value_v;
 }
 
 // --- std::hash --------------------------------------------------------------------
-
 template<lbyte::stx::endian::compatible T, lbyte::stx::endian::order O>
 struct std::hash<lbyte::stx::endian::endian_value<T, O>>
 {
@@ -30,7 +31,6 @@ struct std::hash<lbyte::stx::endian::endian_value<T, O>>
 };
 
 // --- std::formatter ---------------------------------------------------------------
-
 #if __has_include(<format>)
     template<lbyte::stx::endian::compatible T, lbyte::stx::endian::order O>
     struct std::formatter<lbyte::stx::endian::endian_value<T, O>> : std::formatter<T>
@@ -40,3 +40,4 @@ struct std::hash<lbyte::stx::endian::endian_value<T, O>>
         }
     };
 #endif
+

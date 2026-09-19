@@ -138,3 +138,4 @@ namespace lbyte::stx::seq
 
 template<typename It, typename S, typename F>
 inline constexpr bool std::ranges::enable_view<::lbyte::stx::seq::details::through_view<It, S, F>> = true;
+

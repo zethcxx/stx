@@ -50,3 +50,4 @@ for (auto c : seq::scan(bytes, 0u8, [](u8 sum, u8 b) { return u8(sum ^ b); }))
 - Inclusive `scanl` form: `r[0]` triggers `f(init, r[0])`, not `init` itself.
 - Models `std::ranges::input_range` / `view`; composes with `std::views`
   adaptors like the other `seq` views.
+

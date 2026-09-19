@@ -6,23 +6,23 @@
 
 ## Module Index
 
-| Module   | Header            | Description                                                                     |
-| -------- | ----------------- | ------------------------------------------------------------------------------- |
-| Core     | `core.hpp`        | Fundamental types, strong types, concepts, `array_of`                           |
-| Memory   | `mem.hpp`         | Low-level memory access, `ptr<T>`                                               |
-| Function | `fn.hpp`          | Function pointer abstractions                                                   |
-| File     | `io.hpp`          | Binary file stream utilities                                                    |
-| Time     | `time.hpp`        | UNIX time and stopwatch utilities                                               |
-| Range    | `seq/range.hpp`     | Integer range iteration                                                          |
-| Cycle    | `seq/cycle.hpp`     | Infinite / bounded range cycling ([docs](./stx/cycle.md))                        |
-| Probe    | `seq/probe.hpp`     | Open-addressing linear-probing bucket order ([docs](./stx/probe.md))             |
-| Collapse | `seq/collapse.hpp`  | Collapse runs of equal adjacent elements ([docs](./stx/collapse.md))             |
-| Scan     | `seq/scan.hpp`      | Left-fold with every prefix observable ([docs](./stx/scan.md))                   |
-| Through  | `seq/through.hpp`   | Take-while including the terminator ([docs](./stx/through.md))                   |
-| Literals | `literals.hpp`    | Literal suffixes for all core types ([docs](./api/literals.md))                 |
-| String   | `ct/str.hpp`      | Compile-time string transforms ([docs](./stx/ct.md))                            |
-| Array    | `arr.hpp`         | Fixed-size typed arrays (`stx::arr`, `arr_of`) ([docs](./stx/arr.md))           |
-| Record   | `ct/record.hpp`   | Compile-time key->type map with struct-like layout ([docs](./stx/ct_record.md)) |
+| Module   | Header             | Description                                                                     |
+| -------- | ------------------ | ------------------------------------------------------------------------------- |
+| Core     | `core.hpp`         | Fundamental types, strong types, concepts, `array_of`                           |
+| Memory   | `mem.hpp`          | Low-level memory access, `ptr<T>`                                               |
+| Function | `fn.hpp`           | Function pointer abstractions                                                   |
+| File     | `io.hpp`           | Binary file stream utilities                                                    |
+| Time     | `time.hpp`         | UNIX time and stopwatch utilities                                               |
+| Range    | `seq/range.hpp`    | Integer range iteration                                                         |
+| Cycle    | `seq/cycle.hpp`    | Infinite / bounded range cycling ([docs](./stx/cycle.md))                       |
+| Probe    | `seq/probe.hpp`    | Open-addressing linear-probing bucket order ([docs](./stx/probe.md))            |
+| Collapse | `seq/collapse.hpp` | Collapse runs of equal adjacent elements ([docs](./stx/collapse.md))            |
+| Scan     | `seq/scan.hpp`     | Left-fold with every prefix observable ([docs](./stx/scan.md))                  |
+| Through  | `seq/through.hpp`  | Take-while including the terminator ([docs](./stx/through.md))                  |
+| Literals | `literals.hpp`     | Literal suffixes for all core types ([docs](./api/literals.md))                 |
+| String   | `ct/str.hpp`       | Compile-time string transforms ([docs](./stx/ct.md))                            |
+| Array    | `arr.hpp`          | Fixed-size typed arrays (`stx::arr`, `arr_of`) ([docs](./stx/arr.md))           |
+| Record   | `ct/record.hpp`    | Compile-time key->type map with struct-like layout ([docs](./stx/ct_record.md)) |
 
 ---
 
@@ -103,3 +103,4 @@ auto main() -> int
 - [String API](./stx/ct.md) - Compile-time string literals
 - [Array API](./stx/arr.md) - Fixed-size typed arrays
 - [Record API](./stx/ct_record.md) - Compile-time key->type maps
+

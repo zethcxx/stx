@@ -217,3 +217,4 @@ struct cycle_view
 - Empty ranges are safe (empty cycle, no UB)
 - Header-only
 - Zero abstraction overhead
+

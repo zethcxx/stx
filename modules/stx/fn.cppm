@@ -11,6 +11,6 @@ import lbyte.stx.core;
 export namespace lbyte::stx
 {
     using ::lbyte::stx::caller_t;
-    using ::lbyte::stx::caller;
+    using ::lbyte::stx::caller  ;
 }
 

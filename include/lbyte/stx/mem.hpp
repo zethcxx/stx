@@ -1076,3 +1076,4 @@ namespace lbyte::stx
 #endif
 
 #undef STX_FORCE_INLINE
+

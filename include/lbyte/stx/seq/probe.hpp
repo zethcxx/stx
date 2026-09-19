@@ -122,3 +122,4 @@ namespace lbyte::stx::seq
 
 template<typename T>
 inline constexpr bool std::ranges::enable_view<::lbyte::stx::seq::details::probe_view<T>> = true;
+

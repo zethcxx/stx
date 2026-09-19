@@ -15,14 +15,14 @@
 
 ## Parts
 
-| Header          | Name             | Models                                                      | C++23 std?  |
-| --------------- | ---------------- | ----------------------------------------------------------- | ----------- |
-| `seq/range.hpp` | `range`, `irange`| Integer iteration with bounds/step, forward or backward     | ≈ `views::iota`, but no `irange` |
-| `seq/cycle.hpp` | `cycle`          | Infinite / bounded repetition `(r, n)`                      | C++29 (proposal) |
-| `seq/probe.hpp` | `probe`          | Open-addressing linear-probing bucket order over a 2ⁱ ring  | —          |
-| `seq/collapse.hpp` | `collapse`    | Runs of equal adjacent elements -> first member             | —          |
-| `seq/scan.hpp`  | `scan`           | Left fold with every prefix observable (`scanl`)            | proposal   |
-| `seq/through.hpp` | `through`      | Take-while including the terminator                         | —          |
+| Header             | Name              | Models                                                      | C++23 std?                       |
+| ------------------ | ----------------- | ----------------------------------------------------------- | -------------------------------- |
+| `seq/range.hpp`    | `range`, `irange` | Integer iteration with bounds/step, forward or backward     | ≈ `views::iota`, but no `irange` |
+| `seq/cycle.hpp`    | `cycle`           | Infinite / bounded repetition `(r, n)`                      | C++29 (proposal)                 |
+| `seq/probe.hpp`    | `probe`           | Open-addressing linear-probing bucket order over a 2ⁱ ring  | —                                |
+| `seq/collapse.hpp` | `collapse`        | Runs of equal adjacent elements -> first member             | —                                |
+| `seq/scan.hpp`     | `scan`            | Left fold with every prefix observable (`scanl`)            | proposal                         |
+| `seq/through.hpp`  | `through`         | Take-while including the terminator                         | —                                |
 
 ## Generic examples
 
@@ -128,3 +128,4 @@ for (auto c : through(bytes, [](u8 b) { return b == 0; }))
 for (auto c : through(line, [](char c) { return c == ' '; }))
     token.push(c);
 ```
+

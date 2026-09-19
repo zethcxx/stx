@@ -151,3 +151,4 @@ namespace lbyte::stx::seq
 
 template<typename It, typename End>
 inline constexpr bool std::ranges::enable_view<::lbyte::stx::seq::details::cycle_view<It, End>> = true;
+

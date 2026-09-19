@@ -10,7 +10,7 @@ import lbyte.stx.core;
 export namespace lbyte::stx::seq
 {
     using ::lbyte::stx::seq::range_mode;
-
-    using ::lbyte::stx::seq::range;
-    using ::lbyte::stx::seq::irange;
+    using ::lbyte::stx::seq::range     ;
+    using ::lbyte::stx::seq::irange    ;
 }
+

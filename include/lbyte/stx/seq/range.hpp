@@ -356,3 +356,4 @@ struct lbyte::stx::seq::details::range_view
 
 template<lbyte::stx::seq::details::rangeable T>
 inline constexpr bool std::ranges::enable_view<lbyte::stx::seq::details::range_view<T>> = true;
+

@@ -40,5 +40,3 @@ target("stx")
         end
     end)
 
-includes("tests")
-

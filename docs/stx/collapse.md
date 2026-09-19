@@ -45,3 +45,4 @@ for (auto page : seq::collapse(pages))
 - Adjacent-only semantics: `[1 2 1]` keeps both `1`s.
 - Models `std::ranges::forward_range` / `view` when the source is forward;
   composes with `std::views` adaptors like the other `seq` views.
+

@@ -144,3 +144,4 @@ namespace lbyte::stx::seq
 
 template<typename It, typename S>
 inline constexpr bool std::ranges::enable_view<::lbyte::stx::seq::details::collapse_view<It, S>> = true;
+

@@ -364,3 +364,4 @@ never disagree about where a field lives.
 - `record_value_of_t<Rec>` = `Rec::value_t`, useful for generic access.
 - Include pieces: `<lbyte/stx/ct/str.hpp>` (CT strings) and
   `<lbyte/stx/ct/record.hpp>` (this); `<lbyte/stx/ct.hpp>` includes both.
+

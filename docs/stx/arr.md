@@ -259,3 +259,4 @@ a <  arr<int, 4>{ 2, 0, 0, 0 };  // defaulted <=>
 - **Extensible**: the enum/offset key mechanism mirrors the `byte_offset` /
   `is_offset_tag` extension points in `core.hpp`, so custom index keys can be
   registered the same way.
+
