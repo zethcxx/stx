@@ -837,3 +837,136 @@ constexpr auto sz = mem::gap_align_v<16, u32, u64, u16>;
 // sz == off_s{32}
 ```
 
+---
+
+## `ref<T>`
+
+A **non-nullable pointer wrapper**: `ref<T>` publicly inherits from `ptr<T>`
+and inherits its entire operation set (deref, `->`, `[]` displacement,
+navigation, byte reads/writes, comparisons, swap), but suppresses every path
+that could produce a null state.
+
+> **Design**: `ref<T> : public ptr<T>` with the null-paths hidden rather than
+> a separate `stx::not_null` tag. Non-nullness comes from not exposing the
+> null-creating constructors and assignments, not from a runtime check.
+
+### Construction (stx::ref)
+
+Only from a **live lvalue** — the one null-proof entry point:
+
+```cpp
+int value = 42;
+ref<int> r{ value };          // bind lvalue
+ref<int> rr{ r };             // copy (same referent)
+ref<const int> rc{ value };   // add const
+
+const int c = 7;
+auto cr = ref{ c };           // CTAD -> ref<const int>
+
+r = value;                    // rebind to another lvalue
+r = ref{a};                   // rebind to another ref
+```
+
+Forbidden by construction:
+
+```cpp
+ref<int> r;              // error: no default ctor (null state impossible)
+ref<int> r{ nullptr };   // error: no T*/null_t/address ctor
+ref<int> r{ 5 };         // error: rvalue would dangle (deleted)
+r = nullptr;             // error: assignment cannot introduce null
+```
+
+### Upcast (stx::ref)
+
+Derived-to-base conversion is a converting constructor, so a `ref<Derived>`
+becomes `ref<Base>` (or gains const) implicitly:
+
+```cpp
+struct Base   { int b = 1; };
+struct Derived : Base { int d = 2; };
+
+Derived d;
+ref<Derived> rd{ d };
+ref<Base>    rb{ rd };   // upcast: targets the Base subobject
+rb->b == 1;
+```
+
+### Access (stx::ref)
+
+`*`, `->`, and `get()` all reach the referent. A `const ref<T>` gives a
+`const T&` (the inherited `ptr` deref is const-sensitive):
+
+```cpp
+int value = 42;
+ref<int> r{ value };
+REQUIRE(r.get() == 42);    // int&
+*r = 10;                   // writes through to value
+
+const ref<int> cr{ value };
+static_assert(std::same_as<decltype(cr.get()), const int&>);
+static_assert(std::same_as<decltype(*cr), const int&>);
+```
+
+**Address-of caveat**: because `ref` derives from `ptr` (which defines no
+`operator&`), `&r` is `ref<T>*` — the wrapper's own address, NOT the
+referent's. To reach the referent's address or value, use `&r.get()`,
+`r.raw()`, or `*r`:
+
+```cpp
+// catalog-style getter — never `return &ref;`
+auto get_name() -> const std::string& { return *name; }  // or .get()
+```
+
+### Comparison (stx::ref)
+
+`ref` name-hides the `ptr` comparison family and compares by **referent
+identity** (address). Null comparisons are compile-time constants since a ref
+is never null:
+
+```cpp
+ref<int> r1{ a }, r2{ a }, r3{ b };
+r1 == r2;         // true  (same address)
+r1 == r3;         // false
+(r1 <=> r2) == 0; // true
+r1 != null;       // true  (always)
+r1 == null;       // false (always)
+```
+
+> The hidden `ptr` content-`operator==(const U&)` template is deliberately
+> not inherited: with a `ref` argument it would deduce `U = ref<T>` and
+> recurse. Use `*r1 == value` or `r1[0].eq(...)` for content checks.
+
+### Inherited operations (stx::ref)
+
+Everything `ptr` offers comes along unmodified, returning plain `ptr<T>`:
+
+```cpp
+int arr[4]{ 1, 2, 3, 4 };
+ref<int> r{ arr[0] };
+auto two = r[1].read();   // ptr[] displacement -> ptr<int>, read() mixin
+*r[3] = 99;               // deref the navigated ptr, then assign
+```
+
+### STL compatibility (stx::ref)
+
+`std::hash<ref<T>>` (hashes the referent address, delegates to
+`std::hash<ptr<T>>`) and `std::formatter<ref<T>>` (the `ptr` format
+mini-language; never prints `"null"`):
+
+```cpp
+std::unordered_set<ref<int>> seen;   // hash + identity equality
+seen.insert(r);
+
+std::print("{}", r);                 // same as ptr: "0x..."
+```
+
+### Why ref<T> over raw references?
+
+| Aspect          | `T&`                                                       | `ref<T>`                                                          |
+| --------------- | ---------------------------------------------------------- | ----------------------------------------------------------------- |
+| Rebind          | Impossible after init                                      | `r = other;` / `r = value;` reseats                               |
+| Nullable        | Never null (language)                                      | Never null (by construction)                                      |
+| Container value | Impossible (no default ctor / no assignment)               | Work in `unordered_set`, arrays, struct members                   |
+| Store in struct | Must store pointer + re-deref, or live with non-rebindable | Store directly; `.get()`/`*` on demand                            |
+| Operations      | `->`, `*` only                                             | `->`, `*`, `[]`, navigation, byte I/O, hash, format — all of ptr  |
+

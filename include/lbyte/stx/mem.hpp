@@ -1067,11 +1067,94 @@ namespace lbyte::stx
         }
     };
 
+    // ---- ref<T> --------------------------------------------------------------
+    // Non-nullable reference wrapper: a ptr<T> that can never be null.
+    // It inherits every ptr<T> operation (deref, arrow, []/offsets, byte
+    // reads/writes, navigation, arithmetic) and only suppresses the null paths:
+    //
+    //   * no default constructor        (a null state is impossible)
+    //   * no T* / address-like / null_t constructor   - you bind an lvalue
+    //   * no == with nullptr_t          (always non-null by construction)
+    //
+    // Construction/rebinding requires a *live lvalue* (T&), which sidesteps
+    // null at compile time; an rvalue would dangle and is deleted.
+
+    template<typename T>
+    class ref : public ptr<T>
+    {
+        using base = ptr<T>;
+
+    public:
+        using value_type = T;
+
+        // bind to a live lvalue - the only null-proof entry point
+        constexpr ref( T& obj ) noexcept
+          : base( std::addressof( obj ) )
+        {}
+
+        // derive -> base / adding const (ref<Derived&> -> ref<Base>)
+        template<typename U>
+            requires ( std::convertible_to<U&, T&>
+                   and not std::same_as<U, T> )
+        constexpr ref( ref<U> other ) noexcept
+          : base( std::addressof( other.get() ) )
+        {}
+
+        // binding an rvalue would leave a dangling ref - reject it
+        constexpr ref( const T&& ) noexcept = delete;
+
+        // ---- REBIND (reseat to another live object) -----------------
+        // operator= on ref is defined here, shadowing the base's T* and
+        // address_like overloads, so ref can only be reseated through
+        // another ref or a live lvalue - never through a raw pointer.
+
+        constexpr ref& operator=( const ref& other ) noexcept {
+            base::operator=( static_cast<const base&>( other ) );
+            return *this;
+        }
+
+        constexpr ref& operator=( T& obj ) noexcept {
+            base::operator=( std::addressof( obj ) );
+            return *this;
+        }
+
+        template<typename U>
+            requires ( std::convertible_to<U&, T&> and not std::same_as<U, T> )
+        constexpr ref& operator=( ref<U> other ) noexcept {
+            base::operator=( std::addressof( other.get() ) );
+            return *this;
+        }
+
+        // ---- ACCESS -------------------------------------------------
+
+        [[nodiscard]] constexpr T& get() noexcept { return base::operator*(); }
+        [[nodiscard]] constexpr const T& get() const noexcept { return base::operator*(); }
+
+        // ---- COMPARISON --------------------------------------------
+        // Name-hides the ptr family (identity `==(const ptr&)` and the
+        // content `==(const U&)` templates). ptr's content-overload would
+        // otherwise grab a ref argument (U deduced to ref<T>) and recurse
+        // while dereferencing garbage. ref compares by referent identity;
+        // null comparisons are constants since ref is never null.
+
+        [[nodiscard]] constexpr bool operator==( const ref& other ) const noexcept {
+            return base::operator==( static_cast<const base&>( other ) );
+        }
+
+        [[nodiscard]] constexpr bool operator==( null_t ) const noexcept { return false; }
+        [[nodiscard]] constexpr bool operator!=( null_t ) const noexcept { return true; }
+    };
+
+    // CTAD: ref{ obj } -> ref<T>
+    template<typename T>
+    ref(T&) -> ref<T>;
+
 }
 
 #ifndef STX_MODULE_BUILD
 
 #include "detail/ptr_support.hpp"
+#include "detail/ref_support.hpp"
 
 #endif
 

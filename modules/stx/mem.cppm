@@ -16,6 +16,7 @@ import lbyte.stx.core;
 export namespace lbyte::stx
 {
     using ::lbyte::stx::ptr;
+    using ::lbyte::stx::ref;
 }
 
 export namespace lbyte::stx::mem
@@ -41,4 +42,5 @@ export namespace lbyte::stx::mem
 // --- std::hash + std::formatter ---------------------------------------------------
 
 #include "lbyte/stx/detail/ptr_support.hpp"
+#include "lbyte/stx/detail/ref_support.hpp"
 
