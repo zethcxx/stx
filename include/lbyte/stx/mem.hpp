@@ -1040,6 +1040,29 @@ namespace lbyte::stx
         }
 
         // ---- CALL ------------------------------------------------
+        // Two invocation styles:
+        //   1) call(args...) / operator()(args...)  when T itself is callable:
+        //      invokes the pointed-to object (lambda, fn-ptr, functor, ...).
+        //   2) call<Sig>(args...)                   low-level: interprets the
+        //      address as an external signature Sig regardless of T.
+
+        template<typename... Args>
+            requires ( std::is_invocable_v<T&, Args...> )
+        [[nodiscard]] inline constexpr decltype(auto) call(Args&&... args) const
+            noexcept(std::is_nothrow_invocable_v<T&, Args...>)
+        {
+            return std::invoke( *rcast<std::remove_cv_t<T>*>( addr() ),
+                                std::forward<Args>( args )... );
+        }
+
+        template<typename... Args>
+            requires ( std::is_invocable_v<T&, Args...> )
+        [[nodiscard]] inline constexpr decltype(auto) operator()(Args&&... args) const
+            noexcept(std::is_nothrow_invocable_v<T&, Args...>)
+        {
+            return std::invoke( *rcast<std::remove_cv_t<T>*>( addr() ),
+                                std::forward<Args>( args )... );
+        }
 
         template<class Sig, class... Args>
         [[nodiscard]] inline constexpr decltype(auto) call(Args&&... args) const
@@ -1067,8 +1090,8 @@ namespace lbyte::stx
         }
     };
 
-    // ---- ref<T> --------------------------------------------------------------
-    // Non-nullable reference wrapper: a ptr<T> that can never be null.
+    // ---- xref<T> ---------------------------------------------------------------
+    // Non-nullable cross-reference: a ptr<T> that can never be null.
     // It inherits every ptr<T> operation (deref, arrow, []/offsets, byte
     // reads/writes, navigation, arithmetic) and only suppresses the null paths:
     //
@@ -1078,9 +1101,11 @@ namespace lbyte::stx
     //
     // Construction/rebinding requires a *live lvalue* (T&), which sidesteps
     // null at compile time; an rvalue would dangle and is deleted.
+    //
+    // The "x" = cross-reference: it always points at another existing entity.
 
     template<typename T>
-    class ref : public ptr<T>
+    class xref : public ptr<T>
     {
         using base = ptr<T>;
 
@@ -1088,39 +1113,39 @@ namespace lbyte::stx
         using value_type = T;
 
         // bind to a live lvalue - the only null-proof entry point
-        constexpr ref( T& obj ) noexcept
+        constexpr xref( T& obj ) noexcept
           : base( std::addressof( obj ) )
         {}
 
-        // derive -> base / adding const (ref<Derived&> -> ref<Base>)
+        // derive -> base / adding const (xref<Derived&> -> xref<Base>)
         template<typename U>
             requires ( std::convertible_to<U&, T&>
                    and not std::same_as<U, T> )
-        constexpr ref( ref<U> other ) noexcept
+        constexpr xref( xref<U> other ) noexcept
           : base( std::addressof( other.get() ) )
         {}
 
-        // binding an rvalue would leave a dangling ref - reject it
-        constexpr ref( const T&& ) noexcept = delete;
+        // binding an rvalue would leave a dangling xref - reject it
+        constexpr xref( const T&& ) noexcept = delete;
 
-        // ---- REBIND (reseat to another live object) -----------------
-        // operator= on ref is defined here, shadowing the base's T* and
-        // address_like overloads, so ref can only be reseated through
-        // another ref or a live lvalue - never through a raw pointer.
+        // ---- REBIND (reseat to another live object) ----------------
+        // operator= on xref is defined here, shadowing the base's T* and
+        // address_like overloads, so xref can only be reseated through
+        // another xref or a live lvalue - never through a raw pointer.
 
-        constexpr ref& operator=( const ref& other ) noexcept {
+        constexpr xref& operator=( const xref& other ) noexcept {
             base::operator=( static_cast<const base&>( other ) );
             return *this;
         }
 
-        constexpr ref& operator=( T& obj ) noexcept {
+        constexpr xref& operator=( T& obj ) noexcept {
             base::operator=( std::addressof( obj ) );
             return *this;
         }
 
         template<typename U>
             requires ( std::convertible_to<U&, T&> and not std::same_as<U, T> )
-        constexpr ref& operator=( ref<U> other ) noexcept {
+        constexpr xref& operator=( xref<U> other ) noexcept {
             base::operator=( std::addressof( other.get() ) );
             return *this;
         }
@@ -1133,11 +1158,11 @@ namespace lbyte::stx
         // ---- COMPARISON --------------------------------------------
         // Name-hides the ptr family (identity `==(const ptr&)` and the
         // content `==(const U&)` templates). ptr's content-overload would
-        // otherwise grab a ref argument (U deduced to ref<T>) and recurse
-        // while dereferencing garbage. ref compares by referent identity;
-        // null comparisons are constants since ref is never null.
+        // otherwise grab an xref argument (U deduced to xref<T>) and recurse
+        // while dereferencing garbage. xref compares by referent identity;
+        // null comparisons are constants since xref is never null.
 
-        [[nodiscard]] constexpr bool operator==( const ref& other ) const noexcept {
+        [[nodiscard]] constexpr bool operator==( const xref& other ) const noexcept {
             return base::operator==( static_cast<const base&>( other ) );
         }
 
@@ -1145,16 +1170,16 @@ namespace lbyte::stx
         [[nodiscard]] constexpr bool operator!=( null_t ) const noexcept { return true; }
     };
 
-    // CTAD: ref{ obj } -> ref<T>
+    // CTAD: xref{ obj } -> xref<T>
     template<typename T>
-    ref(T&) -> ref<T>;
+    xref(T&) -> xref<T>;
 
 }
 
 #ifndef STX_MODULE_BUILD
 
 #include "detail/ptr_support.hpp"
-#include "detail/ref_support.hpp"
+#include "detail/xref_support.hpp"
 
 #endif
 

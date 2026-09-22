@@ -9,7 +9,7 @@
 | Module   | Header             | Description                                                                     |
 | -------- | ------------------ | ------------------------------------------------------------------------------- |
 | Core     | `core.hpp`         | Fundamental types, strong types, concepts, `array_of`                           |
-| Memory   | `mem.hpp`          | Low-level memory access, `ptr<T>`, `ref<T>`                                     |
+| Memory   | `mem.hpp`          | Low-level memory access, `ptr<T>`, `xref<T>`                                    |
 | Function | `fn.hpp`           | Function pointer abstractions                                                   |
 | File     | `io.hpp`           | Binary file stream utilities                                                    |
 | Time     | `time.hpp`         | UNIX time and stopwatch utilities                                               |
@@ -38,11 +38,11 @@
 
 ### Pointer Wrappers
 
-| Type     | Description                                                                                                   |
-| -------- | ------------------------------------------------------------------------------------------------------------- |
-| `ptr<T>` | Typed non-owning pointer: `->`, `raw()` -> `T*`, `addr()` -> `uptr`, `read<T>()`, `write<T>()`, `call<Sig>()` |
-| `ptr<T>` | Typed pointer with walk/chase: `walk()`, `operator>>`, `read/write<T>`, `align_up/down`                       |
-| `ref<T>` | Non-nullable pointer: inherits all of `ptr<T>`, binds to lvalues only, reference-like rebind |
+| Type      | Description                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
+| `ptr<T>`  | Typed non-owning pointer: `->`, `raw()` -> `T*`, `addr()` -> `uptr`, `read<T>()`, `write<T>()`, `call<Sig>()` |
+| `ptr<T>`  | Typed pointer with walk/chase: `walk()`, `operator>>`, `read/write<T>`, `align_up/down`                       |
+| `xref<T>` | Non-nullable cross-reference: inherits all of `ptr<T>`, binds to lvalues only, reference-like rebind          |
 
 ### Fundamental Aliases
 
