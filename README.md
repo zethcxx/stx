@@ -1,7 +1,7 @@
 # STX — C++23 Systems Toolbelt
 > Disclaimer: This project is intended for personal use and experimentation. Users are free to fork or modify it, but all usage is at their own risk. The author provides no guarantees regarding functionality, security, or safety.
 
-**Version:** 0.4.0
+**Version:** 0.5.0
 
 A header-only C++23 library for low-level systems programming, binary analysis, and runtime instrumentation. Includes compile-time string literals, time utilities, and integer ranges.
 
@@ -60,15 +60,35 @@ Include `<lbyte/stx.hpp>` for all modules or individual headers.
 | `caller_t<Sig>`         | Wraps function pointer with compile-time signature |
 | `caller<Sig>(addr)`     | Factory to produce a `caller_t`                    |
 
-### 5. Bit & Endian (`bit.hpp`, `endian.hpp`)
+### 5. Owning C Handles (`own.hpp`)
+
+| Component                              | Description                                          |
+|----------------------------------------|------------------------------------------------------|
+| `own::owned<T, Destroy, Flags...>`     | Compact `unique_ptr` with a stateless C deleter      |
+| `own::adopt<Destroy, Flags...>(p)`     | Take ownership of an existing raw pointer            |
+| `own::make<Destroy, Flags...>(f, ...)` | Call a C factory and adopt its result                 |
+| `own::adopt_with(p, deleter)`          | Ownership with a stateful deleter object              |
+| `own::as_mut(p)`                       | Named `const_cast` for non-const-correct C APIs      |
+| `own::flags::check_null / no_check`    | Null policy as a type flag (`check_null` by default) |
+
+```cpp
+using FontPtr = stx::own::owned<TTF_Font, &TTF_CloseFont>;  // sizeof == sizeof(void*)
+
+auto font = stx::own::make<&TTF_CloseFont>(TTF_OpenFont, path, 12);
+auto file = stx::own::adopt<&std::fclose>(std::fopen("data.bin", "rb"));
+```
+
+See [own.hpp documentation](./docs/stx/own.md) for the full API.
+
+### 6. Bit & Endian (`bit.hpp`, `endian.hpp`)
 
 Bit manipulation and endian conversion utilities.
 
-### 6. Literals (`literals.hpp`)
+### 7. Literals (`literals.hpp`)
 
 User-defined literals for strong types and units.
 
-### 7. String Literals (`ct.hpp`)
+### 8. String Literals (`ct.hpp`)
 
 #### Namespaces
 
@@ -92,7 +112,7 @@ User-defined literals for strong types and units.
 | `ct::byte_block<N>`              | `std::array<u8, N>` (`.data()`, `.size()`, iteration) |
 | `ct::repeat<V, Reps>`               | Repeat pattern V (scalar/array), `Reps` times → `std::array` |
 
-### 8. Time (`time.hpp`)
+### 9. Time (`time.hpp`)
 
 | Component                              | Description                                    |
 |----------------------------------------|------------------------------------------------|
@@ -103,7 +123,7 @@ User-defined literals for strong types and units.
 | `time::from_dos` / `to_dos`            | DOS date/time (FAT/ZIP) ↔ `time_point`         |
 | `time::from_ntp` / `to_ntp`            | NTP timestamp ↔ `time_point`                   |
 
-### 9. Range (`range.hpp`)
+### 10. Range (`range.hpp`)
 
 | Component        | Description                                              |
 |------------------|----------------------------------------------------------|
@@ -113,7 +133,7 @@ User-defined literals for strong types and units.
 
 Supports forward/backward, custom step, enums, strong types.
 
-### 10. Cycle (`cycle.hpp`)
+### 11. Cycle (`cycle.hpp`)
 
 | Component          | Description                                              |
 |--------------------|----------------------------------------------------------|
@@ -153,7 +173,7 @@ include(FetchContent)
 FetchContent_Declare(
     stx
     GIT_REPOSITORY https://github.com/zethcxx/stx.git
-    GIT_TAG        v0.4.0
+    GIT_TAG        v0.5.0
 )
 FetchContent_MakeAvailable(stx)
 target_link_libraries(<target> PRIVATE lbyte::stx)
@@ -171,9 +191,7 @@ package("lbyte.stx")
 
     add_urls("https://github.com/zethcxx/stx.git")
     add_versions("main", "main")
-    add_versions("v0.1.0", "v0.1.0")
-    add_versions("v0.2.0", "v0.2.0")
-    add_versions("v0.4.0", "v0.4.0")
+    add_versions("v0.5.0", "v0.5.0")
 
     add_configs("use_modules",  { description = "Build C++ modules", default = false, type = "boolean" })
 

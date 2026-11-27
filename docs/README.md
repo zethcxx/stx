@@ -11,6 +11,7 @@
 | Core     | `core.hpp`         | Fundamental types, strong types, concepts, `array_of`                           |
 | Memory   | `mem.hpp`          | Low-level memory access, `ptr<T>`, `xref<T>`                                    |
 | Function | `fn.hpp`           | Function pointer abstractions                                                   |
+| Own      | `own.hpp`          | Owning pointers for C resources: `owned`, `adopt`, `make` ([docs](./stx/own.md)) |
 | File     | `io.hpp`           | Binary file stream utilities                                                    |
 | Time     | `time.hpp`         | UNIX time and stopwatch utilities                                               |
 | Range    | `seq/range.hpp`    | Integer range iteration                                                         |
@@ -38,11 +39,12 @@
 
 ### Pointer Wrappers
 
-| Type      | Description                                                                                                   |
-| --------- | ------------------------------------------------------------------------------------------------------------- |
-| `ptr<T>`  | Typed non-owning pointer: `->`, `raw()` -> `T*`, `addr()` -> `uptr`, `read<T>()`, `write<T>()`, `call<Sig>()` |
-| `ptr<T>`  | Typed pointer with walk/chase: `walk()`, `operator>>`, `read/write<T>`, `align_up/down`                       |
-| `xref<T>` | Non-nullable cross-reference: inherits all of `ptr<T>`, binds to lvalues only, reference-like rebind          |
+| Type                               | Description                                                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `ptr<T>`                           | Typed non-owning pointer: `->`, `raw()` -> `T*`, `addr()` -> `uptr`, `read<T>()`, `write<T>()`, `call<Sig>()` |
+| `ptr<T>`                           | Typed pointer with walk/chase: `walk()`, `operator>>`, `read/write<T>`, `align_up/down`                       |
+| `xref<T>`                          | Non-nullable cross-reference: inherits all of `ptr<T>`, binds to lvalues only, reference-like rebind          |
+| `own::owned<T, Destroy, Flags...>` | Owning `unique_ptr` with a stateless C deleter ([docs](./stx/own.md))                                          |
 
 ### Fundamental Aliases
 
@@ -91,6 +93,7 @@ auto main() -> int
  - [Core API](./stx/core.md) - Detailed core documentation
 - [Memory API](./stx/mem.md) - Memory access, ptr
 - [Function API](./stx/fn.md) - Function pointer invocations
+- [Own API](./stx/own.md) - Owning pointers for C-style resources
 - [File API](./stx/io.md) - Binary file stream utilities
 - [Time API](./stx/time.md) - UNIX time and stopwatch
 - [Range API](./stx/range.md) - Integer range iteration

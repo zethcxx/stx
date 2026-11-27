@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.28)
 
 project( stx
-    VERSION 0.4.0
+    VERSION 0.5.0
     LANGUAGES CXX
     DESCRIPTION "Modern C++23 header-only systems toolbelt for low-level binary analysis, memory manipulation, and security research."
 )
@@ -33,6 +33,7 @@ if ( LBYTE_STX_USE_MODULES )
     BASE_DIRS modules/stx
     FILES
         modules/stx/core.cppm
+        modules/stx/own.cppm
         modules/stx/arr.cppm
         modules/stx/mem.cppm
         modules/stx/fn.cppm

@@ -11,7 +11,7 @@ All examples assume `using namespace stx;` for brevity.
 | `version.patch` | `int` | Patch version |
 
 ```cpp
-inline constexpr version_info version { 0, 2, 0 };
+inline constexpr version_info version { 0, 5, 0 };
 ```
 
 ---
