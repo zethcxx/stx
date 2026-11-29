@@ -1334,5 +1334,84 @@ namespace lbyte::stx
     }
 }
 
+namespace lbyte::stx::literals
+{
+    namespace details
+    {
+        [[nodiscard]] constexpr auto cp_hex_val(const char c) noexcept -> unsigned long long {
+            if (c >= '0' && c <= '9') return static_cast<unsigned long long>(c - '0');
+            if (c >= 'a' && c <= 'f') return 10ULL + static_cast<unsigned long long>(c - 'a');
+            if (c >= 'A' && c <= 'F') return 10ULL + static_cast<unsigned long long>(c - 'A');
+            return 0ULL;
+        }
+
+        [[nodiscard]] constexpr auto cp_pow10(unsigned long long n) noexcept -> unsigned long long {
+            auto r = 1ULL;
+            for (; n; --n) r *= 10ULL;
+            return r;
+        }
+
+        template<char...> struct cp_hex_parse
+            { static constexpr unsigned long long value = 0ULL; };
+        template<char F, char... R> struct cp_hex_parse<F, R...> {
+            static constexpr unsigned long long value =
+                (cp_hex_val(F) << (4ULL * sizeof...(R))) | cp_hex_parse<R...>::value;
+        };
+
+        template<char...> struct cp_dec_parse
+            { static constexpr unsigned long long value = 0ULL; };
+        template<char F, char... R> struct cp_dec_parse<F, R...> {
+            static constexpr unsigned long long value =
+                static_cast<unsigned long long>(F - '0') * cp_pow10(sizeof...(R))
+                + cp_dec_parse<R...>::value;
+        };
+
+        template<char...> struct cp_uint_value
+            { static constexpr unsigned long long value = 0ULL; };
+        template<char... R> struct cp_uint_value<'0', 'x', R...> : cp_hex_parse<R...> {};
+        template<char... R> struct cp_uint_value<'0', 'X', R...> : cp_hex_parse<R...> {};
+        template<char F, char... R> struct cp_uint_value<F, R...> : cp_dec_parse<F, R...> {};
+    }
+
+    // --- STRING -> INTEGER (ASCII pack) ------------------------------------
+    template<ct::fixed_string S>
+    constexpr auto operator""_istr() noexcept {
+        return ct::istr<S>;
+    }
+
+    template<ct::fixed_string S>
+    constexpr auto operator""_istr_be() noexcept {
+        return ct::istr<S, ct::endian::big>;
+    }
+
+    // --- STRING -> BYTE_BLOCK ----------------------------------------------
+    template<ct::fixed_string S>
+    constexpr auto operator""_vstr() noexcept {
+        return ct::vstr<S>;
+    }
+
+    // --- CODE POINT -> UTF-8 ------------------------------------------------
+    // Numeric literal suffix: 0xF08D_u8str, 0x26A1_u8bytes, 0x41_utf8.
+    template<char... Cs>
+    constexpr auto operator""_u8bytes() noexcept {
+        return ct::u8bytes<static_cast<u32>(details::cp_uint_value<Cs...>::value)>;
+    }
+
+    template<char... Cs>
+    constexpr auto operator""_u8str() noexcept {
+        return ct::u8str<static_cast<u32>(details::cp_uint_value<Cs...>::value)>;
+    }
+
+    template<char... Cs>
+    constexpr auto operator""_utf8() noexcept {
+        return ct::utf8<static_cast<u32>(details::cp_uint_value<Cs...>::value)>;
+    }
+
+    template<char... Cs>
+    constexpr auto operator""_codepoint() noexcept {
+        return ct::codepoint<static_cast<u32>(details::cp_uint_value<Cs...>::value)>;
+    }
+}
+
 #include "lbyte/stx/detail/str_support.hpp"
 

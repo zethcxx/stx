@@ -21,6 +21,19 @@ export namespace lbyte::stx::endian
     using ::lbyte::stx::endian::is_endian_value_v;
 }
 
+export namespace lbyte::stx::literals
+{
+    using ::lbyte::stx::literals::operator""_le   ;
+    using ::lbyte::stx::literals::operator""_be   ;
+
+    using ::lbyte::stx::literals::operator""_le16 ;
+    using ::lbyte::stx::literals::operator""_le32 ;
+    using ::lbyte::stx::literals::operator""_le64 ;
+    using ::lbyte::stx::literals::operator""_be16 ;
+    using ::lbyte::stx::literals::operator""_be32 ;
+    using ::lbyte::stx::literals::operator""_be64 ;
+}
+
 // --- std::hash --------------------------------------------------------------------
 template<lbyte::stx::endian::compatible T, lbyte::stx::endian::order O>
 struct std::hash<lbyte::stx::endian::endian_value<T, O>>

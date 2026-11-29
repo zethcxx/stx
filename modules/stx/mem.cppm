@@ -39,6 +39,16 @@ export namespace lbyte::stx::mem
     using ::lbyte::stx::mem::gap_v      ;
 }
 
+export namespace lbyte::stx::literals
+{
+    using ::lbyte::stx::literals::operator""_ptr   ;
+    using ::lbyte::stx::literals::operator""_ptr8  ;
+    using ::lbyte::stx::literals::operator""_ptr16 ;
+    using ::lbyte::stx::literals::operator""_ptr32 ;
+    using ::lbyte::stx::literals::operator""_ptr64 ;
+    using ::lbyte::stx::literals::operator""_ptrv  ;
+}
+
 // --- std::hash + std::formatter ---------------------------------------------------
 
 #include "lbyte/stx/detail/ptr_support.hpp"

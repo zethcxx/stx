@@ -234,6 +234,106 @@ namespace lbyte::stx::endian
 
 } // namespace lbyte::stx::endian
 
+namespace lbyte::stx::literals
+{
+    namespace details
+    {
+        [[nodiscard]] constexpr auto endian_hex_val(const char c) noexcept -> unsigned long long {
+            if (c >= '0' && c <= '9') return static_cast<unsigned long long>(c - '0');
+            if (c >= 'a' && c <= 'f') return 10ULL + static_cast<unsigned long long>(c - 'a');
+            if (c >= 'A' && c <= 'F') return 10ULL + static_cast<unsigned long long>(c - 'A');
+            return 0ULL;
+        }
+
+        [[nodiscard]] constexpr auto endian_pow10(unsigned long long n) noexcept -> unsigned long long {
+            auto r = 1ULL;
+            for (; n; --n) r *= 10ULL;
+            return r;
+        }
+
+        template<char...> struct endian_hex_parse
+            { static constexpr unsigned long long value = 0ULL; };
+        template<char F, char... R> struct endian_hex_parse<F, R...> {
+            static constexpr unsigned long long value =
+                (endian_hex_val(F) << (4ULL * sizeof...(R))) | endian_hex_parse<R...>::value;
+        };
+
+        template<char...> struct endian_dec_parse
+            { static constexpr unsigned long long value = 0ULL; };
+        template<char F, char... R> struct endian_dec_parse<F, R...> {
+            static constexpr unsigned long long value =
+                static_cast<unsigned long long>(F - '0') * endian_pow10(sizeof...(R))
+                + endian_dec_parse<R...>::value;
+        };
+
+        template<char...> struct endian_uint_value
+            { static constexpr unsigned long long value = 0ULL; };
+        template<char... R> struct endian_uint_value<'0', 'x', R...> : endian_hex_parse<R...> {};
+        template<char... R> struct endian_uint_value<'0', 'X', R...> : endian_hex_parse<R...> {};
+        template<char F, char... R> struct endian_uint_value<F, R...> : endian_dec_parse<F, R...> {};
+
+        template<unsigned long long V>
+        [[nodiscard]] constexpr auto deduce_le() noexcept {
+            if constexpr (V <= 0xFFull)
+                return ::lbyte::stx::endian::le<u8>{static_cast<u8>(V)};
+            else if constexpr (V <= 0xFFFFull)
+                return ::lbyte::stx::endian::le<u16>{static_cast<u16>(V)};
+            else if constexpr (V <= 0xFFFFFFFFull)
+                return ::lbyte::stx::endian::le<u32>{static_cast<u32>(V)};
+            else
+                return ::lbyte::stx::endian::le<u64>{static_cast<u64>(V)};
+        }
+
+        template<unsigned long long V>
+        [[nodiscard]] constexpr auto deduce_be() noexcept {
+            if constexpr (V <= 0xFFull)
+                return ::lbyte::stx::endian::be<u8>{static_cast<u8>(V)};
+            else if constexpr (V <= 0xFFFFull)
+                return ::lbyte::stx::endian::be<u16>{static_cast<u16>(V)};
+            else if constexpr (V <= 0xFFFFFFFFull)
+                return ::lbyte::stx::endian::be<u32>{static_cast<u32>(V)};
+            else
+                return ::lbyte::stx::endian::be<u64>{static_cast<u64>(V)};
+        }
+    }
+
+    // --- ENDIAN TYPES (auto-sized) -----------------------------------------
+    template<char... Cs>
+    constexpr auto operator""_le() noexcept {
+        return details::deduce_le<details::endian_uint_value<Cs...>::value>();
+    }
+
+    template<char... Cs>
+    constexpr auto operator""_be() noexcept {
+        return details::deduce_be<details::endian_uint_value<Cs...>::value>();
+    }
+
+    // --- ENDIAN TYPES (fixed-width) -----------------------------------------
+    constexpr ::lbyte::stx::endian::le<u16> operator""_le16( unsigned long long v ) noexcept {
+        return ::lbyte::stx::endian::le<u16>{ static_cast<u16>(v) };
+    }
+
+    constexpr ::lbyte::stx::endian::le<u32> operator""_le32( unsigned long long v ) noexcept {
+        return ::lbyte::stx::endian::le<u32>{ static_cast<u32>(v) };
+    }
+
+    constexpr ::lbyte::stx::endian::le<u64> operator""_le64( unsigned long long v ) noexcept {
+        return ::lbyte::stx::endian::le<u64>{ static_cast<u64>(v) };
+    }
+
+    constexpr ::lbyte::stx::endian::be<u16> operator""_be16( unsigned long long v ) noexcept {
+        return ::lbyte::stx::endian::be<u16>{ static_cast<u16>(v) };
+    }
+
+    constexpr ::lbyte::stx::endian::be<u32> operator""_be32( unsigned long long v ) noexcept {
+        return ::lbyte::stx::endian::be<u32>{ static_cast<u32>(v) };
+    }
+
+    constexpr ::lbyte::stx::endian::be<u64> operator""_be64( unsigned long long v ) noexcept {
+        return ::lbyte::stx::endian::be<u64>{ static_cast<u64>(v) };
+    }
+}
+
 #ifndef STX_MODULE_BUILD
 
 // --- std::hash --------------------------------------------------------------------

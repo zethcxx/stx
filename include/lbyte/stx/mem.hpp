@@ -1176,6 +1176,34 @@ namespace lbyte::stx
 
 }
 
+namespace lbyte::stx::literals
+{
+    // --- POINTERS (default to std::byte) ------------------------------------
+    constexpr ptr<std::byte> operator""_ptr( unsigned long long v ) noexcept {
+        return ptr<std::byte>{ static_cast<uptr>(v) };
+    }
+
+    constexpr ptr<u8>  operator""_ptr8 ( unsigned long long v ) noexcept {
+        return ptr<u8>{ static_cast<uptr>(v) };
+    }
+
+    constexpr ptr<u16> operator""_ptr16( unsigned long long v ) noexcept {
+        return ptr<u16>{ static_cast<uptr>(v) };
+    }
+
+    constexpr ptr<u32> operator""_ptr32( unsigned long long v ) noexcept {
+        return ptr<u32>{ static_cast<uptr>(v) };
+    }
+
+    constexpr ptr<u64> operator""_ptr64( unsigned long long v ) noexcept {
+        return ptr<u64>{ static_cast<uptr>(v) };
+    }
+
+    constexpr ptr<void> operator""_ptrv( unsigned long long v ) noexcept {
+        return ptr<void>{ static_cast<uptr>(v) };
+    }
+}
+
 #ifndef STX_MODULE_BUILD
 
 #include "detail/ptr_support.hpp"

@@ -538,6 +538,23 @@ static_assert( std::string_view{b}.size() == 3 );
 Surrogates, values above `U+10FFFF`, and `U+0000` are rejected with a
 `static_assert`.
 
+### Literal suffixes
+
+The same helpers are available as numeric literal suffixes from
+`lbyte.stx.ct.str`:
+
+```cpp
+using namespace lbyte::stx::literals;
+
+constexpr auto home = 0xF08D_u8str;      // ct::u8str<0xF08Du>
+constexpr auto raw  = 0_u8bytes;         // ct::u8bytes<0u>
+constexpr auto zap  = 0x26A1_utf8;       // alias of _u8str
+constexpr auto a    = 0x41_codepoint;    // alias of _u8str
+```
+
+`_u8bytes` is the exact-size form; `_u8str`, `_utf8` and `_codepoint` are the
+null-terminated forms and reject `U+0000`.
+
 ## `ct::istr<Str, T?, Order?>` -- integral string
 
 Despite the name, this goes **string -> integer**: it packs <= 8 bytes into

@@ -35,6 +35,18 @@ export namespace lbyte::stx::ct
     using ::lbyte::stx::ct::repeat  ;
 }
 
+export namespace lbyte::stx::literals
+{
+    using ::lbyte::stx::literals::operator""_istr    ;
+    using ::lbyte::stx::literals::operator""_istr_be ;
+    using ::lbyte::stx::literals::operator""_vstr    ;
+
+    using ::lbyte::stx::literals::operator""_u8bytes ;
+    using ::lbyte::stx::literals::operator""_u8str   ;
+    using ::lbyte::stx::literals::operator""_utf8    ;
+    using ::lbyte::stx::literals::operator""_codepoint;
+}
+
 export namespace lbyte::stx
 {
     // arr_of overload for ct::str_type (the arr.hpp overloads come from lbyte.stx.arr)

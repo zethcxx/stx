@@ -20,7 +20,7 @@
 | Collapse | `seq/collapse.hpp` | Collapse runs of equal adjacent elements ([docs](./stx/collapse.md))            |
 | Scan     | `seq/scan.hpp`     | Left-fold with every prefix observable ([docs](./stx/scan.md))                  |
 | Through  | `seq/through.hpp`  | Take-while including the terminator ([docs](./stx/through.md))                  |
-| Literals | `literals.hpp`     | Literal suffixes for all core types ([docs](./api/literals.md))                 |
+| Literals | `literals.hpp`     | Umbrella for per-module literal suffixes ([docs](./stx/literals.md))            |
 | String   | `ct/str.hpp`       | Compile-time string transforms ([docs](./stx/ct.md))                            |
 | Array    | `arr.hpp`          | Fixed-size typed arrays (`stx::arr`, `arr_of`) ([docs](./stx/arr.md))           |
 | Record   | `ct/record.hpp`    | Compile-time key->type map with struct-like layout ([docs](./stx/ct_record.md)) |
