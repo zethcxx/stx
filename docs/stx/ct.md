@@ -496,65 +496,6 @@ import lbyte.stx;   // includes ct::str
 import lbyte.stx.ct; // or just the ct module
 ```
 
-## `ct::u8bytes<Cp>` -- code point to exact-size UTF-8 bytes
-
-This is the safe primitive. It returns a `byte_block<N>` with exactly the encoded
-bytes: no terminator, no hidden length rule. It works for every Unicode scalar
-value, including `U+0000`, because the size is part of the type.
-
-```cpp
-using namespace lbyte::stx;
-
-static_assert( ct::u8bytes<0x41u>    == ct::byte_block<1>{0x41} );
-static_assert( ct::u8bytes<0xF08Du>  == ct::byte_block<3>{0xEF, 0x82, 0x8D} );
-static_assert( ct::u8bytes<0u>       == ct::byte_block<1>{0x00} );
-```
-
-Use this when you already carry lengths around: buffers, byte I/O, explicit
-`std::string_view{ptr, n}`.
-
-## `ct::u8str<Cp>` -- code point to UTF-8 string
-
-The inverse direction of `istr`: a Unicode scalar value becomes a null-terminated
-compile-time string. It decays to `const char*`, converts to `std::string_view`,
-and needs no allocation. `utf8` and `codepoint` are aliases.
-
-The terminator is only a convenience for C APIs. `u8str` rejects `U+0000`
-because a C string cannot contain an embedded NUL; every other scalar encodes
-without a `0x00` byte, so `size()` is unambiguous. If you need `U+0000`, use
-`u8bytes`.
-
-```cpp
-using namespace lbyte::stx;
-
-constexpr auto a = ct::u8str<0x41u>;    // "A"
-constexpr auto b = ct::utf8<0xF08Du>;   // Octicons home: EF 82 8D
-constexpr auto c = ct::codepoint<0x26A1u>; // zap: E2 9A A1
-
-const char* p = b;
-static_assert( std::string_view{b}.size() == 3 );
-```
-
-Surrogates, values above `U+10FFFF`, and `U+0000` are rejected with a
-`static_assert`.
-
-### Literal suffixes
-
-The same helpers are available as numeric literal suffixes from
-`lbyte.stx.ct.str`:
-
-```cpp
-using namespace lbyte::stx::literals;
-
-constexpr auto home = 0xF08D_u8str;      // ct::u8str<0xF08Du>
-constexpr auto raw  = 0_u8bytes;         // ct::u8bytes<0u>
-constexpr auto zap  = 0x26A1_utf8;       // alias of _u8str
-constexpr auto a    = 0x41_codepoint;    // alias of _u8str
-```
-
-`_u8bytes` is the exact-size form; `_u8str`, `_utf8` and `_codepoint` are the
-null-terminated forms and reject `U+0000`.
-
 ## `ct::istr<Str, T?, Order?>` -- integral string
 
 Despite the name, this goes **string -> integer**: it packs <= 8 bytes into

@@ -4,7 +4,7 @@
 //   core.hpp    -> numeric, strong-type and size literals
 //   mem.hpp     -> pointer literals
 //   endian.hpp  -> endian literals
-//   ct/str.hpp  -> _istr, _vstr and UTF-8 code point literals
+//   ct/str.hpp  -> _istr, _istr_be and _vstr
 //
 // With modules, importing lbyte.stx.core exposes only core literals in
 // lbyte::stx::literals; lbyte.stx.mem/endian/ct.str add theirs to the same

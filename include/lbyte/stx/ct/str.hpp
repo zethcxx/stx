@@ -1095,85 +1095,6 @@ namespace lbyte::stx::ct
     template<fixed_string Str, typename CharT = char, typename... Flags>
     constexpr str_type<Str, CharT, Flags...> str{};
 
-    // --- code point -> UTF-8 bytes / string ---------------------------------------
-    // `u8bytes` is the safe primitive: exact-size byte_block, no terminator,
-    // valid for every scalar value including U+0000.
-    //
-    // `u8str` adds a trailing '\0' so the value decays to const char*.
-    // A C string cannot contain U+0000, so that one value is rejected there.
-    // `utf8` and `codepoint` are readable aliases of `u8str`.
-    namespace details
-    {
-        [[nodiscard]] consteval auto cp_utf8_length(const u32 cp) noexcept -> size_t {
-            if (cp <= 0x7Fu)  return 1uz;
-            if (cp <= 0x7FFu) return 2uz;
-            if (cp <= 0xFFFFu) return 3uz;
-            return 4uz;
-        }
-
-        template<u32 Cp>
-        [[nodiscard]] consteval auto cp_utf8_bytes() noexcept
-            -> byte_block<cp_utf8_length(Cp)>
-        {
-            static_assert( Cp <= 0x10FFFFu,
-                           "ct::u8bytes: code point out of Unicode range" );
-            static_assert( not ( Cp >= 0xD800u and Cp <= 0xDFFFu ),
-                           "ct::u8bytes: surrogate code points are not scalar values" );
-
-            constexpr auto n = cp_utf8_length(Cp);
-            byte_block<n> out{};
-
-            if constexpr (n == 1uz) {
-                out[0] = static_cast<u8>(Cp);
-            } else if constexpr (n == 2uz) {
-                out[0] = static_cast<u8>(0xC0u | (Cp >> 6));
-                out[1] = static_cast<u8>(0x80u | (Cp & 0x3Fu));
-            } else if constexpr (n == 3uz) {
-                out[0] = static_cast<u8>(0xE0u | (Cp >> 12));
-                out[1] = static_cast<u8>(0x80u | ((Cp >> 6) & 0x3Fu));
-                out[2] = static_cast<u8>(0x80u | (Cp & 0x3Fu));
-            } else {
-                out[0] = static_cast<u8>(0xF0u | (Cp >> 18));
-                out[1] = static_cast<u8>(0x80u | ((Cp >> 12) & 0x3Fu));
-                out[2] = static_cast<u8>(0x80u | ((Cp >> 6) & 0x3Fu));
-                out[3] = static_cast<u8>(0x80u | (Cp & 0x3Fu));
-            }
-            return out;
-        }
-
-        template<u32 Cp>
-        [[nodiscard]] consteval auto cp_utf8_fixed() noexcept
-            -> fixed_string<cp_utf8_length(Cp) + 1uz>
-        {
-            static_assert( Cp != 0u,
-                           "ct::u8str: U+0000 cannot be stored in a C string" );
-
-            constexpr auto bytes = cp_utf8_bytes<Cp>();
-            constexpr auto n = bytes.size();
-            fixed_string<n + 1uz> out{};
-
-            for (size_t i = 0uz; i < n; ++i)
-                out.data[i] = static_cast<char>(bytes[i]);
-            out.data[n] = '\0';
-            return out;
-        }
-    }
-
-    template<u32 Cp>
-    constexpr byte_block<details::cp_utf8_length(Cp)> u8bytes = details::cp_utf8_bytes<Cp>();
-
-    template<u32 Cp>
-    using codepoint_literal = str_type<details::cp_utf8_fixed<Cp>()>;
-
-    template<u32 Cp>
-    constexpr codepoint_literal<Cp> u8str {};
-
-    template<u32 Cp>
-    constexpr codepoint_literal<Cp> utf8 = u8str<Cp>;
-
-    template<u32 Cp>
-    constexpr codepoint_literal<Cp> codepoint = u8str<Cp>;
-
     // eraw: reinterpret the raw literal as a normal string (escapes converted),
     // then apply the remaining flags. The unescape step always runs first, so
     // a legacy flag in the second slot is pushed after it.
@@ -1336,43 +1257,6 @@ namespace lbyte::stx
 
 namespace lbyte::stx::literals
 {
-    namespace details
-    {
-        [[nodiscard]] constexpr auto cp_hex_val(const char c) noexcept -> unsigned long long {
-            if (c >= '0' && c <= '9') return static_cast<unsigned long long>(c - '0');
-            if (c >= 'a' && c <= 'f') return 10ULL + static_cast<unsigned long long>(c - 'a');
-            if (c >= 'A' && c <= 'F') return 10ULL + static_cast<unsigned long long>(c - 'A');
-            return 0ULL;
-        }
-
-        [[nodiscard]] constexpr auto cp_pow10(unsigned long long n) noexcept -> unsigned long long {
-            auto r = 1ULL;
-            for (; n; --n) r *= 10ULL;
-            return r;
-        }
-
-        template<char...> struct cp_hex_parse
-            { static constexpr unsigned long long value = 0ULL; };
-        template<char F, char... R> struct cp_hex_parse<F, R...> {
-            static constexpr unsigned long long value =
-                (cp_hex_val(F) << (4ULL * sizeof...(R))) | cp_hex_parse<R...>::value;
-        };
-
-        template<char...> struct cp_dec_parse
-            { static constexpr unsigned long long value = 0ULL; };
-        template<char F, char... R> struct cp_dec_parse<F, R...> {
-            static constexpr unsigned long long value =
-                static_cast<unsigned long long>(F - '0') * cp_pow10(sizeof...(R))
-                + cp_dec_parse<R...>::value;
-        };
-
-        template<char...> struct cp_uint_value
-            { static constexpr unsigned long long value = 0ULL; };
-        template<char... R> struct cp_uint_value<'0', 'x', R...> : cp_hex_parse<R...> {};
-        template<char... R> struct cp_uint_value<'0', 'X', R...> : cp_hex_parse<R...> {};
-        template<char F, char... R> struct cp_uint_value<F, R...> : cp_dec_parse<F, R...> {};
-    }
-
     // --- STRING -> INTEGER (ASCII pack) ------------------------------------
     template<ct::fixed_string S>
     constexpr auto operator""_istr() noexcept {
@@ -1390,27 +1274,6 @@ namespace lbyte::stx::literals
         return ct::vstr<S>;
     }
 
-    // --- CODE POINT -> UTF-8 ------------------------------------------------
-    // Numeric literal suffix: 0xF08D_u8str, 0x26A1_u8bytes, 0x41_utf8.
-    template<char... Cs>
-    constexpr auto operator""_u8bytes() noexcept {
-        return ct::u8bytes<static_cast<u32>(details::cp_uint_value<Cs...>::value)>;
-    }
-
-    template<char... Cs>
-    constexpr auto operator""_u8str() noexcept {
-        return ct::u8str<static_cast<u32>(details::cp_uint_value<Cs...>::value)>;
-    }
-
-    template<char... Cs>
-    constexpr auto operator""_utf8() noexcept {
-        return ct::utf8<static_cast<u32>(details::cp_uint_value<Cs...>::value)>;
-    }
-
-    template<char... Cs>
-    constexpr auto operator""_codepoint() noexcept {
-        return ct::codepoint<static_cast<u32>(details::cp_uint_value<Cs...>::value)>;
-    }
 }
 
 #include "lbyte/stx/detail/str_support.hpp"

@@ -88,8 +88,7 @@ Bit manipulation and endian conversion utilities.
 
 User-defined literals for strong types and units. Each suffix is exported by the
 module that owns its type (`core`, `mem`, `endian`, `ct.str`); `literals` is the
-umbrella module/header. Examples: `0x1234_u32`, `0x1234_le32`, `"AB"_istr`,
-`0xF08D_u8str`.
+umbrella module/header. Examples: `0x1234_u32`, `0x1234_le32`, `"AB"_istr`.
 
 ### 8. String Literals (`ct.hpp`)
 
@@ -110,10 +109,6 @@ umbrella module/header. Examples: `0x1234_u32`, `0x1234_le32`, `"AB"_istr`,
 | `ct::fmt::remove_blank_lines` | Remove blank/whitespace-only lines |
 | `ct::args<Vs...>`                | Format string expansion (`{}`, `{:x}`, `{:>8}`)     |
 | `ct::str_type<N>`                | Underlying type of `ct::str` with `apply<MoreFlags...>()` |
-| `ct::u8bytes<Cp>` | Code point to exact-size UTF-8 `byte_block`, no terminator (also valid for U+0000) |
-| `ct::u8str<Cp>` / `ct::utf8<Cp>` / `ct::codepoint<Cp>` | Code point to compile-time UTF-8 C string, decays to `const char*` |
-| `0xF08D_u8str` / `_utf8` / `_codepoint` | Numeric literal suffix forms of the UTF-8 string helpers |
-| `0xF08D_u8bytes` | Numeric literal suffix returning exact-size UTF-8 `byte_block` |
 | `ct::istr<"...", T?, Order?>`    | Integral string (string -> integer, auto/explicit type, little/big endian), N ≤ 8 |
 | `ct::vstr<"...">` / `vstr<"...", N>` | `byte_block<N>` with `.data()` / `.size()`, padded to N |
 | `ct::byte_block<N>`              | `std::array<u8, N>` (`.data()`, `.size()`, iteration) |

@@ -11,7 +11,7 @@ header that owns the underlying type, and all of them are collected in
 | `core.hpp` | `_f32`, `_f64`, `_u8`..`_u64`, `_i8`..`_i64`, `_uz`, `_iz`, `_usize`, `_isize`, `_uptr`, `_iptr`, `_off_s`, `_rva_s`, `_va_s`, `_kib`..`_pib`, `_kb`..`_pb` | `lbyte.stx.core` |
 | `mem.hpp` | `_ptr`, `_ptr8`, `_ptr16`, `_ptr32`, `_ptr64`, `_ptrv` | `lbyte.stx.mem` |
 | `endian.hpp` | `_le`, `_be`, `_le16`, `_le32`, `_le64`, `_be16`, `_be32`, `_be64` | `lbyte.stx.endian` |
-| `ct/str.hpp` | `_istr`, `_istr_be`, `_vstr`, `_u8bytes`, `_u8str`, `_utf8`, `_codepoint` | `lbyte.stx.ct.str` |
+| `ct/str.hpp` | `_istr`, `_istr_be`, `_vstr` | `lbyte.stx.ct.str` |
 
 With modules this means `import lbyte.stx.core;` exposes only the core group in
 `lbyte::stx::literals`; importing `lbyte.stx.ct.str` adds the `ct` suffixes to
@@ -27,7 +27,7 @@ Or selectively:
 
 ```cpp
 using lbyte::stx::literals::operator""_u32;
-using lbyte::stx::literals::operator""_u8str;
+using lbyte::stx::literals::operator""_vstr;
 ```
 
 ---
@@ -164,27 +164,6 @@ Packs ASCII characters into an unsigned integer. The size is deduced from the st
 | `_vstr` | `byte_block<N>` | `"AB"_vstr` -> `{'A','B'}` |
 
 Produces a `byte_block<N>` from a string literal.
-
-### Code Point -> UTF-8 (numeric suffix)
-
-| Suffix | Return Type | Example |
-| ------ | ----------- | ------- |
-| `_u8bytes` | `byte_block<N>` | `0x41_u8bytes` -> `{0x41}` |
-| `_u8str` | compile-time UTF-8 C string | `0xF08D_u8str` -> `"\xEF\x82\x8D"` |
-| `_utf8` | alias of `_u8str` | `0xF08D_utf8` |
-| `_codepoint` | alias of `_u8str` | `0x26A1_codepoint` |
-
-These are the literal forms of `ct::u8bytes<Cp>` and `ct::u8str<Cp>`. The code
-point is parsed at compile time from the integer literal; there is no runtime
-work and no allocation. `U+0000` is valid for `_u8bytes` but rejected by
-`_u8str`/`_utf8`/`_codepoint` because a C string cannot contain an embedded NUL.
-
-```cpp
-using namespace lbyte::stx::literals;
-
-constexpr auto home = 0xF08D_u8str;
-const char* p = home;
-```
 
 ## Usage Notes
 
