@@ -107,7 +107,9 @@ User-defined literals for strong types and units.
 | `ct::fmt::remove_blank_lines` | Remove blank/whitespace-only lines |
 | `ct::args<Vs...>`                | Format string expansion (`{}`, `{:x}`, `{:>8}`)     |
 | `ct::str_type<N>`                | Underlying type of `ct::str` with `apply<MoreFlags...>()` |
-| `ct::istr<"...", T?, Order?>`    | Integral string (auto/explicit type, little/big endian), N ≤ 8 |
+| `ct::u8bytes<Cp>` | Code point to exact-size UTF-8 `byte_block`, no terminator (also valid for U+0000) |
+| `ct::u8str<Cp>` / `ct::utf8<Cp>` / `ct::codepoint<Cp>` | Code point to compile-time UTF-8 C string, decays to `const char*` |
+| `ct::istr<"...", T?, Order?>`    | Integral string (string -> integer, auto/explicit type, little/big endian), N ≤ 8 |
 | `ct::vstr<"...">` / `vstr<"...", N>` | `byte_block<N>` with `.data()` / `.size()`, padded to N |
 | `ct::byte_block<N>`              | `std::array<u8, N>` (`.data()`, `.size()`, iteration) |
 | `ct::repeat<V, Reps>`               | Repeat pattern V (scalar/array), `Reps` times → `std::array` |

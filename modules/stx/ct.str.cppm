@@ -15,10 +15,15 @@ export namespace lbyte::stx::ct
     using ::lbyte::stx::ct::str_type    ;
     using ::lbyte::stx::ct::str         ;
 
-    using ::lbyte::stx::ct::args        ;
-    using ::lbyte::stx::ct::istr_t      ;
-    using ::lbyte::stx::ct::istr        ;
-    using ::lbyte::stx::ct::vstr        ;
+    using ::lbyte::stx::ct::args            ;
+    using ::lbyte::stx::ct::u8bytes         ;
+    using ::lbyte::stx::ct::codepoint_literal;
+    using ::lbyte::stx::ct::u8str           ;
+    using ::lbyte::stx::ct::utf8            ;
+    using ::lbyte::stx::ct::codepoint       ;
+    using ::lbyte::stx::ct::istr_t          ;
+    using ::lbyte::stx::ct::istr            ;
+    using ::lbyte::stx::ct::vstr            ;
     using ::lbyte::stx::ct::vstr_of     ;
     using ::lbyte::stx::ct::byte_block  ;
 
