@@ -55,10 +55,21 @@ Include `<lbyte/stx.hpp>` for all modules or individual headers.
 
 ### 4. Function Abstractions (`fn.hpp`)
 
-| Component               | Description                                        |
-|-------------------------|----------------------------------------------------|
-| `caller_t<Sig>`         | Wraps function pointer with compile-time signature |
-| `caller<Sig>(addr)`     | Factory to produce a `caller_t`                    |
+| Component                         | Description                                          |
+|-----------------------------------|------------------------------------------------------|
+| `fn::caller_t<Sig>`               | Wraps function pointer with compile-time signature   |
+| `fn::caller<Sig>(addr)`           | Factory to produce a `fn::caller_t`                  |
+| `fn::bind<F, Bound...>()`         | Compile-time partial application, empty and NTTP-safe|
+| `fn::bind<F>(args...)`            | Runtime partial application, stores captured args    |
+| `fn::self`                        | Placeholder for call-site arguments                  |
+
+```cpp
+inline constexpr auto release_mem =
+    stx::fn::bind<&VirtualFree, stx::fn::self, 0, MEM_RELEASE>();
+
+auto mem = stx::own::adopt<release_mem>(
+    VirtualAlloc(nullptr, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
+```
 
 ### 5. Owning C Handles (`own.hpp`)
 

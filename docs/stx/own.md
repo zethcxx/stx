@@ -128,6 +128,34 @@ Limitations:
 - APIs that return the handle through an out-parameter (`int f(T** out)`) need a
   plain call followed by `adopt(out)`.
 
+### Compile-time `fn::bind` and `self` inference
+
+`Destroy` may be the callable produced by `fn::bind<F, Bound...>()`. When the
+bind has a `self` placeholder, `adopt` deduces `T` from the target parameter at
+that position instead of from the raw pointer. The owner then matches the
+deleter's real contract, even when the factory returns a different pointer type:
+
+```cpp
+// VirtualFree(LPVOID, SIZE_T, DWORD); VirtualAlloc returns LPVOID -> T = void
+inline constexpr auto release_mem =
+    stx::fn::bind<&VirtualFree, stx::fn::self, 0, MEM_RELEASE>();
+
+auto exec_mem = stx::own::adopt<release_mem>(
+    VirtualAlloc(nullptr, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
+```
+
+The inline form works the same way:
+
+```cpp
+auto mem = stx::own::adopt<
+    stx::fn::bind<&VirtualFree, stx::fn::self, 0, MEM_RELEASE>()
+>(VirtualAlloc(nullptr, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
+```
+
+If `Destroy` is not a bind with a typed `self` parameter, `adopt` keeps the
+normal deduction from the pointer argument. The pointer must be convertible to
+the inferred element type; otherwise compilation fails with a diagnostic.
+
 ## `make<Destroy, Flags...>(factory, args...)`
 
 Calls the factory and adopts its result in one expression. `T` is deduced from
@@ -146,6 +174,14 @@ auto tex = stx::own::make<&SDL_DestroyTexture>([&] { return SDL_CreateTextureFro
 If the factory returns `nullptr`, the owner is empty and the deleter is not
 called under `check_null`. If the factory throws, there is no resource to
 release.
+
+When `Destroy` is a compile-time `fn::bind` with a typed `self`, `make` uses the
+same deduction as `adopt`: the owner element type comes from the `self`
+parameter, not from the factory's pointer type.
+
+```cpp
+auto mem = stx::own::make<release_mem>(alloc_exec_memory, size);
+```
 
 Limitations:
 
@@ -167,6 +203,16 @@ struct pool_deleter {
 
 auto block = stx::own::adopt_with(pool_alloc(pool), pool_deleter{pool});
 ```
+
+A runtime `fn::bind` is also a stateful deleter and fits here:
+
+```cpp
+auto unmap = stx::fn::bind<&munmap>(stx::fn::self, mapped_len);
+auto memory = stx::own::adopt_with(mapped, std::move(unmap));
+```
+
+Unlike the compile-time bind, this stores `mapped_len` in the deleter, so
+`sizeof(memory)` includes that state.
 
 ## `as_mut(p)`
 

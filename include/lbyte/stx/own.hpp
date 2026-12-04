@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core.hpp"
+#include "fn.hpp"
 
 #include <concepts>
 #include <functional>
@@ -108,33 +109,70 @@ namespace lbyte::stx::own
     // captured by the pack before deduction, so they can be passed explicitly:
     //
     //   auto p = own::adopt<&free, own::flags::no_check>(std::malloc(64));
+    //
+    // If Destroy is a compile-time fn::bind with a typed `self` parameter, T is
+    // taken from that parameter instead. This keeps the owner aligned with the
+    // deleter's actual contract (e.g. VirtualFree takes void*, not u8*).
+
+    namespace detail
+    {
+        template<auto Destroy, class T,
+                 bool TypedSelf = fn::bind_has_typed_self_v<decltype( Destroy )>>
+        struct adopt_element
+        {
+            using type = T;
+        };
+
+        template<auto Destroy, class T>
+        struct adopt_element<Destroy, T, true>
+        {
+            using type = fn::bind_self_element_t<decltype( Destroy )>;
+        };
+
+        template<auto Destroy, class T>
+        using adopt_element_t = typename adopt_element<Destroy, T>::type;
+    }
 
     template<auto Destroy, class... Flags, class T>
     [[nodiscard]] constexpr auto adopt( T* p ) noexcept
-        -> owned<T, Destroy, Flags...>
+        -> owned<detail::adopt_element_t<Destroy, T>, Destroy, Flags...>
     {
-        return owned<T, Destroy, Flags...>{ p };
+        using element_t = detail::adopt_element_t<Destroy, T>;
+        static_assert( requires ( T* source ) { static_cast<element_t*>( source ); },
+                       "stx::own::adopt: the bound self parameter is not pointer-compatible "
+                       "with the adopted pointer" );
+
+        return owned<element_t, Destroy, Flags...>{ static_cast<element_t*>( p ) };
     }
 
     // MAKE -------------------------------------------------------------------
     // Call a C factory and adopt its result in one expression. T is deduced
-    // from the factory's return type; arguments are perfectly forwarded.
+    // from the factory's return type (or from a typed fn::bind `self` parameter);
+    // arguments are perfectly forwarded.
 
     template<auto Destroy, class... Flags, class Create, class... Args>
     [[nodiscard]] constexpr auto make( Create&& create, Args&&... args )
         noexcept( std::is_nothrow_invocable_v<Create, Args...> )
         -> owned<
-            std::remove_pointer_t<std::invoke_result_t<Create, Args...>>,
+            detail::adopt_element_t<
+                Destroy,
+                std::remove_pointer_t<std::invoke_result_t<Create, Args...>>>,
             Destroy, Flags...>
     {
-        using result_t = std::invoke_result_t<Create, Args...>;
+        using result_t  = std::invoke_result_t<Create, Args...>;
         static_assert( std::is_pointer_v<result_t>,
                        "stx::own::make requires a factory returning a raw pointer; "
                        "use adopt() for out-parameter APIs" );
 
-        using element_t = std::remove_pointer_t<result_t>;
+        using source_t  = std::remove_pointer_t<result_t>;
+        using element_t = detail::adopt_element_t<Destroy, source_t>;
+        static_assert( requires ( result_t source ) { static_cast<element_t*>( source ); },
+                       "stx::own::make: the bound self parameter is not pointer-compatible "
+                       "with the factory result" );
+
         return owned<element_t, Destroy, Flags...>{
-            std::invoke( std::forward<Create>(create), std::forward<Args>(args)... )
+            static_cast<element_t*>(
+                std::invoke( std::forward<Create>(create), std::forward<Args>(args)... ) )
         };
     }
 

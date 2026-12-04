@@ -1066,15 +1066,15 @@ namespace lbyte::stx
 
         template<class Sig, class... Args>
         [[nodiscard]] inline constexpr decltype(auto) call(Args&&... args) const
-            noexcept(std::is_nothrow_invocable_v<typename stx::caller_t<Sig>::fn_t, Args...>)
+            noexcept(std::is_nothrow_invocable_v<typename fn::caller_t<Sig>::fn_t, Args...>)
         {
-            return stx::caller<Sig>(address)(std::forward<Args>(args)...);
+            return fn::caller<Sig>(address)(std::forward<Args>(args)...);
         }
 
         template<class Sig>
         [[nodiscard]] inline constexpr auto caller() const noexcept
         {
-            return stx::caller<Sig>(address);
+            return fn::caller<Sig>(address);
         }
 
         // ---- SWAP ------------------------------------------------

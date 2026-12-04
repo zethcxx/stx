@@ -10,7 +10,7 @@
 | -------- | ------------------ | ------------------------------------------------------------------------------- |
 | Core     | `core.hpp`         | Fundamental types, strong types, concepts, `array_of`                           |
 | Memory   | `mem.hpp`          | Low-level memory access, `ptr<T>`, `xref<T>`                                    |
-| Function | `fn.hpp`           | Function pointer abstractions                                                   |
+| Function | `fn.hpp`           | Function pointers, `fn::bind` partial application ([docs](./stx/fn.md))          |
 | Own      | `own.hpp`          | Owning pointers for C resources: `owned`, `adopt`, `make` ([docs](./stx/own.md)) |
 | File     | `io.hpp`           | Binary file stream utilities                                                    |
 | Time     | `time.hpp`         | UNIX time and stopwatch utilities                                               |
@@ -92,7 +92,7 @@ auto main() -> int
 - [Main README](../README.md) - Project overview and integration guides
  - [Core API](./stx/core.md) - Detailed core documentation
 - [Memory API](./stx/mem.md) - Memory access, ptr
-- [Function API](./stx/fn.md) - Function pointer invocations
+- [Function API](./stx/fn.md) - Function pointer invocations and `fn::bind`
 - [Own API](./stx/own.md) - Owning pointers for C-style resources
 - [File API](./stx/io.md) - Binary file stream utilities
 - [Time API](./stx/time.md) - UNIX time and stopwatch

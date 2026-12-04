@@ -2,10 +2,10 @@ export module lbyte.stx;
 #define STX_MODULE_BUILD
 
 export import lbyte.stx.core    ;
+export import lbyte.stx.fn      ;
 export import lbyte.stx.own     ;
 export import lbyte.stx.arr     ;
 export import lbyte.stx.mem     ;
-export import lbyte.stx.fn      ;
 export import lbyte.stx.bit     ;
 export import lbyte.stx.endian  ;
 export import lbyte.stx.io      ;

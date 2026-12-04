@@ -12,6 +12,7 @@ module;
 export module lbyte.stx.mem;
 
 import lbyte.stx.core;
+import lbyte.stx.fn;
 
 export namespace lbyte::stx
 {

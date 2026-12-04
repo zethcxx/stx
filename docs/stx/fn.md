@@ -12,7 +12,7 @@ The primary goal is to safely reinterpret a normalized address as a function poi
 
 ---
 
-## Namespace: `stx`
+## Namespace: `stx::fn`
 
 ---
 
@@ -95,7 +95,7 @@ Returns `true` if `fn != nullptr`.
 Example:
 
 ```cpp
-stx::caller_t<int(int)> c{nullptr};
+stx::fn::caller_t<int(int)> c{nullptr};
 
 if (!c) {
     // safe null check
@@ -109,7 +109,7 @@ if (!c) {
 `caller_t<Sig>` can be constructed directly from any `address_like` value:
 
 ```cpp
-stx::caller_t<int(int)> c{some_addr};
+stx::fn::caller_t<int(int)> c{some_addr};
 ```
 
 The constructor normalizes the address via `normalize_addr` and reinterpret-casts to the function pointer type. Default member initializer sets `fn = nullptr`, so default-constructed `caller_t` is safe to check via `operator bool`.
@@ -123,13 +123,13 @@ inline constexpr operator fn_t() const noexcept;
 Allows a `caller_t<Sig>` to be used directly wherever a function pointer is expected:
 
 ```cpp
-auto callable = stx::caller<int(int)>(some_addr);
+auto callable = stx::fn::caller<int(int)>(some_addr);
 int (*fp)(int) = callable;  // implicit conversion
 ```
 
 ---
 
-## Factory Function: `caller<Sig>`
+## Factory Function: `stx::fn::caller<Sig>`
 
 ```cpp
 template<class Sig>
@@ -143,6 +143,125 @@ Implementation:
 ```cpp
 return caller_t<Sig>( addr );
 ```
+
+---
+
+## Partial Application: `fn::bind`
+
+`fn::bind` fixes some arguments of a function and leaves the rest to the call
+site. A placeholder, `fn::self`, marks each argument that is supplied when the
+result is invoked. Placeholders may appear in any position and more than once.
+
+There are two forms with the same mental model:
+
+| Form | State | Usable as NTTP | Pairs with |
+| ---- | ----- | -------------- | ---------- |
+| `bind<F, Bound...>()` | Empty, stateless | Yes | `own::owned<T, bind<...>()>`, `own::adopt<bind<...>()>` |
+| `bind<F>(args...)` | Stores runtime arguments | No | `own::adopt_with(p, bind<F>(...))` |
+
+### Compile-time form
+
+```cpp
+template<auto F, auto... Bound>
+[[nodiscard]] constexpr auto bind() noexcept;
+```
+
+`Bound...` are non-type template parameters. They must be compile-time values
+(integers, enums, function pointers, `nullptr`, small structural objects, ...).
+The result is an empty callable. The `()` constructs the callable; it does not
+invoke the target function.
+
+```cpp
+int add3(int a, int b, int c) noexcept { return a + b + c; }
+
+constexpr auto add_17 = stx::fn::bind<&add3, 10, stx::fn::self, 7>();
+static_assert(sizeof(add_17) == 1);
+
+int result = add_17(5);   // add3(10, 5, 7) == 22
+```
+
+`noexcept` and the return type are propagated from the invocation of `F`:
+
+```cpp
+static_assert(noexcept(add_17(1)));
+```
+
+### Runtime form
+
+```cpp
+template<auto F, class... Args>
+    requires (sizeof...(Args) > 0)
+[[nodiscard]] constexpr auto bind(Args&&... args);
+```
+
+Non-`self` arguments are stored by value inside the returned callable. This is
+the form for handles, allocators, lengths, and other values only known at
+runtime.
+
+```cpp
+void destroy_buffer(VkDevice device, VkBuffer buffer, const VkAllocationCallbacks* alloc);
+
+auto destroy = stx::fn::bind<&destroy_buffer>(device, stx::fn::self, alloc);
+destroy(raw_buffer);   // destroy_buffer(device, raw_buffer, alloc)
+```
+
+Because it carries state, a runtime `bind` is not an NTTP. Use it with
+`own::adopt_with`, or as a normal callable.
+
+### With `own`
+
+`own::owned` does not need to know about `bind`; it receives the resulting
+callable as its `Destroy` NTTP and invokes it when the owner is destroyed.
+
+When `Destroy` is a compile-time bind with a typed `self` parameter,
+`own::adopt` and `own::make` deduce the owner element type from that parameter
+instead of from the raw pointer. This keeps the owner aligned with the deleter
+contract:
+
+```cpp
+inline constexpr auto release_mem =
+    stx::fn::bind<&VirtualFree, stx::fn::self, 0, MEM_RELEASE>();
+
+// VirtualFree takes LPVOID (void*), so T is deduced as void.
+auto exec_mem = stx::own::adopt<release_mem>(
+    VirtualAlloc(nullptr, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
+
+// Same deduction through a factory:
+auto other = stx::own::make<release_mem>(alloc_exec_memory, size);
+```
+
+The equivalent inline spelling is also valid:
+
+```cpp
+auto mem = stx::own::adopt<
+    stx::fn::bind<&VirtualFree, stx::fn::self, 0, MEM_RELEASE>()
+>(VirtualAlloc(nullptr, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
+```
+
+For runtime state:
+
+```cpp
+auto unmap = stx::fn::bind<&munmap>(stx::fn::self, mapped_len);
+auto memory = stx::own::adopt_with(mapped, std::move(unmap));
+```
+
+### Traits
+
+| Trait | Meaning |
+| ----- | ------- |
+| `fn::is_bind_v<T>` | `T` is a compile-time or runtime bind result |
+| `fn::bind_has_typed_self_v<T>` | A compile-time bind has a `self` whose target parameter is a pointer |
+| `fn::bind_self_element_t<T>` | Pointee type of that `self` parameter (`void` for `void*`, `FILE` for `FILE*`) |
+
+### Notes
+
+- Arity is checked at compile time: the number of call arguments must equal the
+  number of `self` placeholders.
+- Fixed arguments are passed to `F` in their original positions.
+- The compile-time form is structural and empty, so `sizeof(owned<T, bind<...>()>)`
+  is still `sizeof(T*)`.
+- A runtime bind cannot be stored in `owned<T, Destroy>` because `Destroy` is an
+  NTTP; use `own::adopt_with` with the bind object instead.
 
 ---
 
@@ -173,7 +292,7 @@ int add(int a, int b)
     return a + b;
 }
 
-auto c = stx::caller<int(int, int)>(&add);
+auto c = stx::fn::caller<int(int, int)>(&add);
 
 int result = c(10, 20);  // 30
 ```
@@ -185,7 +304,7 @@ int result = c(10, 20);  // 30
 ```cpp
 stx::va_s address{ reinterpret_cast<stx::uptr>(&add) };
 
-auto c = stx::caller<int(int, int)>(address);
+auto c = stx::fn::caller<int(int, int)>(address);
 
 int result = c(3, 4);
 ```
@@ -197,7 +316,7 @@ int result = c(3, 4);
 ```cpp
 std::uintptr_t raw = reinterpret_cast<std::uintptr_t>(&add);
 
-auto c = stx::caller<int(int, int)>(raw);
+auto c = stx::fn::caller<int(int, int)>(raw);
 
 int result = c(5, 6);
 ```
@@ -207,7 +326,7 @@ int result = c(5, 6);
 ## 4. Null Check
 
 ```cpp
-auto c = stx::caller<int(int, int)>(std::uintptr_t{0});
+auto c = stx::fn::caller<int(int, int)>(std::uintptr_t{0});
 
 if (!c)
 {
@@ -224,7 +343,7 @@ Example scenario: resolved symbol from dynamic loader.
 ```cpp
 stx::uptr symbol_addr = resolve_symbol("some_function");
 
-auto fn = stx::caller<void(int)>(symbol_addr);
+auto fn = stx::fn::caller<void(int)>(symbol_addr);
 
 if (fn)
 {
@@ -245,7 +364,7 @@ struct X {
     int method(int);
 };
 
-// auto invalid = stx::caller<int(int)>(&X::method); // ill-formed
+// auto invalid = stx::fn::caller<int(int)>(&X::method); // ill-formed
 ```
 
 Reason:
@@ -282,11 +401,11 @@ This utility performs no runtime validation.
 
 | Aspect        | Vanilla C++                                            | stx                                                           |
 | ------------- | ------------------------------------------------------ | ------------------------------------------------------------- |
-| Safety        | `auto fn = (int(*)(int))addr;` - no signature safety   | `auto fn = caller<int(int)>(addr);` - signature in type       |
+| Safety        | `auto fn = (int(*)(int))addr;` - no signature safety   | `auto fn = fn::caller<int(int)>(addr);` - signature in type       |
 | Null check    | `if (fn) fn(42);` - manual                             | `if (fn) fn(42);` - same, via `operator bool`                 |
 | Address types | `uintptr_t` only - manual cast                         | Any `address_like` (`va_s`, `uptr`, `ptr<T>`)                 |
-| Intent        | `reinterpret_cast` - says "cast override"              | `caller<Sig>` - says "this is a function at address"          |
-| Debugging     | No way to grep for function pointer casts by signature | `caller<int(int)>` - signature is part of the type, greppable |
+| Intent        | `reinterpret_cast` - says "cast override"              | `stx::fn::caller<Sig>` - says "this is a function at address"          |
+| Debugging     | No way to grep for function pointer casts by signature | `stx::fn::caller<int(int)>` - signature is part of the type, greppable |
 
 ```cpp
 // Vanilla C++: addr is a magic number
@@ -295,7 +414,7 @@ auto fn = reinterpret_cast<Fn>(0x140001000);
 int r = fn(10, 20);
 
 // stx: signature is part of the type
-auto fn = caller<int(int, int)>(va_s{0x140001000});
+auto fn = fn::caller<int(int, int)>(va_s{0x140001000});
 int r = fn(10, 20);
 ```
 

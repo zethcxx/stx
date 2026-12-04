@@ -6,6 +6,7 @@ module;
 export module lbyte.stx.own;
 
 import lbyte.stx.core;
+import lbyte.stx.fn;
 
 export namespace lbyte::stx::own
 {

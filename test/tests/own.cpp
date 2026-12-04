@@ -62,6 +62,25 @@ namespace {
         Pool* pool;
         void operator()( FakeResource* p ) const noexcept { pool->release( p ); }
     };
+
+    inline int bound_free_calls = 0;
+    inline void* bound_free_pointer = nullptr;
+
+    inline void* fake_alloc_void() noexcept
+    {
+        return reinterpret_cast<void*>( static_cast<uptr>( 0xC0FFEE ) );
+    }
+
+    inline void fake_free_void( void* p, unsigned long flags, unsigned mode ) noexcept
+    {
+        ++bound_free_calls;
+        bound_free_pointer = p;
+        (void)flags;
+        (void)mode;
+    }
+
+    inline constexpr auto release_void =
+        fn::bind<&fake_free_void, fn::self, 0, 2>();
 }
 
 TEST_CASE("Own: owned is a compact std::unique_ptr")
@@ -163,6 +182,54 @@ TEST_CASE("Own: adopt deduces T and carries the flags")
         REQUIRE_FALSE( p );
     }
     REQUIRE( destroy_calls == 1 );
+}
+
+TEST_CASE("Own: adopt deduces T from a bound self parameter")
+{
+    STATIC_REQUIRE( fn::bind_has_typed_self_v<decltype( release_void )> );
+    STATIC_REQUIRE( std::is_same_v<fn::bind_self_element_t<decltype( release_void )>, void> );
+
+    bound_free_calls = 0;
+    bound_free_pointer = nullptr;
+    {
+        auto p = own::adopt<release_void>( fake_alloc_void() );
+        STATIC_REQUIRE(( std::is_same_v<decltype(p),
+                                        own::owned<void, release_void>> ));
+        STATIC_REQUIRE( sizeof(p) == sizeof(void*) );
+        REQUIRE( p.get() != nullptr );
+    }
+    REQUIRE( bound_free_calls == 1 );
+    REQUIRE( bound_free_pointer != nullptr );
+
+    bound_free_calls = 0;
+    {
+        auto p = own::adopt<
+            fn::bind<&fake_free_void, fn::self, 0, 2>()
+        >( fake_alloc_void() );
+        REQUIRE( p.get() != nullptr );
+    }
+    REQUIRE( bound_free_calls == 1 );
+
+    // An explicitly typed owner still works: u8* converts to the bound void*.
+    bound_free_calls = 0;
+    {
+        auto* raw = reinterpret_cast<u8*>( static_cast<uptr>( 0xDECAF ) );
+        own::owned<u8, release_void> p{ raw };
+        REQUIRE( p.get() == raw );
+    }
+    REQUIRE( bound_free_calls == 1 );
+}
+
+TEST_CASE("Own: make deduces T from a bound self parameter")
+{
+    bound_free_calls = 0;
+    {
+        auto p = own::make<release_void>( fake_alloc_void );
+        STATIC_REQUIRE(( std::is_same_v<decltype(p),
+                                        own::owned<void, release_void>> ));
+        REQUIRE( p.get() != nullptr );
+    }
+    REQUIRE( bound_free_calls == 1 );
 }
 
 TEST_CASE("Own: make deduces T from the factory result")
